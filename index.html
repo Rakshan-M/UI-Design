@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftLab ’26 — Zero-Install Exam Prep & 1-Hour Campus Lab Hub (SDG 4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle SVG Filters for Glass Orb Refraction -->
+  <svg class="sr-svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="orb-refract" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="2" result="noise" seed="7" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Ambient Top Progress Whisper -->
+  <div class="scroll-progress-track">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Floating Top Utility Pill Bar (Borderless, blends with warm white canvas) -->
+  <header class="top-floating-bar">
+    <div class="brand-cluster">
+      <span class="brand-dot"></span>
+      <span class="brand-name">ShiftLab</span>
+      <span class="brand-edition">Edition ’26 · SDG 4</span>
+    </div>
+
+    <div class="exam-urgency-pill" id="urgencyPill" title="Problem Statement 4: 1 Free Hour Between Classes">
+      <span class="pulse-led"></span>
+      <span class="urgency-text">Lab Exam Tomorrow · <strong>Free Window: 2:00 – 3:00 PM</strong></span>
+      <button class="pill-mini-cta" onclick="scrollToSection('section-slots')">14 Campus PCs Free</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="ghost-pill-btn" onclick="openSubmissionModal()">
+        <span>Event 1 · SDG 4 Brief &amp; Figma SVG</span>
+      </button>
+      <button class="dark-pill-btn" onclick="openCompilerPage('matlab')">
+        <span>Launch Free Cloud Compiler</span>
+        <span class="arrow-glyph">↗</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SHELL: Transparent Borderless Left Sidebar + Scrollable Graphical Canvas -->
+  <div class="editions-shell" id="hubView">
+    <!-- TRANSPARENT SIDEBAR — NO DIVIDING BORDER LINE (Shopify Editions Style) -->
+    <aside class="editions-sidebar" id="editionsSidebar" aria-label="Course and Software Index">
+      <div class="sidebar-inner">
+        <div class="sidebar-eyebrow">Curriculum Index</div>
+
+        <nav class="roman-nav" id="romanNav">
+          <!-- I: Overview -->
+          <div class="nav-group active" data-section="section-hero">
+            <button class="nav-row" onclick="handleNavClick('overview', 'section-hero', this)">
+              <span class="nav-label">Overview</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">I</span>
+            </button>
+          </div>
+
+          <!-- II: Engineering (Expandable -> Year -> Subject/Software) -->
+          <div class="nav-group expanded" data-section="section-matlab" id="navGroup-engineering">
+            <button class="nav-row" onclick="toggleCourseMenu('engineering', 'section-matlab', this)">
+              <span class="nav-label">Engineering</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">II</span>
+            </button>
+            <div class="subnav-drawer" id="drawer-engineering">
+              <div class="year-selector" role="tablist" aria-label="Select Engineering Year">
+                <button class="year-chip active" onclick="selectYear('engineering', 1, this)">1st Yr</button>
+                <button class="year-chip" onclick="selectYear('engineering', 2, this)">2nd Yr</button>
+                <button class="year-chip" onclick="selectYear('engineering', 3, this)">3rd Yr</button>
+                <button class="year-chip" onclick="selectYear('engineering', 4, this)">4th Yr</button>
+              </div>
+              <ul class="subject-tree" id="subjects-engineering">
+                <!-- Populated dynamically & initialized with 1st Year default -->
+              </ul>
+            </div>
+          </div>
+
+          <!-- III: Medical & Bio -->
+          <div class="nav-group" data-section="section-streams" id="navGroup-medical">
+            <button class="nav-row" onclick="toggleCourseMenu('medical', 'section-streams', this)">
+              <span class="nav-label">Medical</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">III</span>
+            </button>
+            <div class="subnav-drawer" id="drawer-medical" hidden>
+              <div class="year-selector">
+                <button class="year-chip active" onclick="selectYear('medical', 1, this)">Phase I</button>
+                <button class="year-chip" onclick="selectYear('medical', 2, this)">Phase II</button>
+                <button class="year-chip" onclick="selectYear('medical', 3, this)">Clinical</button>
+              </div>
+              <ul class="subject-tree" id="subjects-medical"></ul>
+            </div>
+          </div>
+
+          <!-- IV: Architecture & Design -->
+          <div class="nav-group" data-section="section-streams" id="navGroup-architecture">
+            <button class="nav-row" onclick="toggleCourseMenu('architecture', 'section-streams', this)">
+              <span class="nav-label">Architecture</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">IV</span>
+            </button>
+            <div class="subnav-drawer" id="drawer-architecture" hidden>
+              <div class="year-selector">
+                <button class="year-chip active" onclick="selectYear('architecture', 1, this)">Studio 1</button>
+                <button class="year-chip" onclick="selectYear('architecture', 2, this)">Studio 2</button>
+                <button class="year-chip" onclick="selectYear('architecture', 3, this)">Thesis</button>
+              </div>
+              <ul class="subject-tree" id="subjects-architecture"></ul>
+            </div>
+          </div>
+
+          <!-- V: Sciences & Commerce -->
+          <div class="nav-group" data-section="section-streams" id="navGroup-sciences">
+            <button class="nav-row" onclick="toggleCourseMenu('sciences', 'section-streams', this)">
+              <span class="nav-label">Sciences</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">V</span>
+            </button>
+            <div class="subnav-drawer" id="drawer-sciences" hidden>
+              <div class="year-selector">
+                <button class="year-chip active" onclick="selectYear('sciences', 1, this)">UG Yr 1</button>
+                <button class="year-chip" onclick="selectYear('sciences', 2, this)">UG Yr 2</button>
+                <button class="year-chip" onclick="selectYear('sciences', 3, this)">Masters</button>
+              </div>
+              <ul class="subject-tree" id="subjects-sciences"></ul>
+            </div>
+          </div>
+
+          <!-- VI: CAED & 3D Studio -->
+          <div class="nav-group" data-section="section-solidworks">
+            <button class="nav-row" onclick="handleNavClick('solidworks', 'section-solidworks', this)">
+              <span class="nav-label">CAED Studio</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">VI</span>
+            </button>
+          </div>
+
+          <!-- VII: 1-Hr Campus Slots -->
+          <div class="nav-group" data-section="section-slots">
+            <button class="nav-row" onclick="handleNavClick('slots', 'section-slots', this)">
+              <span class="nav-label">1-Hr Lab Slots</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">VII</span>
+            </button>
+          </div>
+
+          <!-- VIII: AI Study Orb -->
+          <div class="nav-group" data-section="section-ai-orb">
+            <button class="nav-row" onclick="handleNavClick('ai', 'section-ai-orb', this)">
+              <span class="nav-label">Orb Tutor AI</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">VIII</span>
+            </button>
+          </div>
+
+          <!-- IX: Online Compiler -->
+          <div class="nav-group" data-section="compiler-trigger">
+            <button class="nav-row" onclick="openCompilerPage('matlab')">
+              <span class="nav-label">Cloud Compiler</span>
+              <span class="nav-dots" aria-hidden="true"></span>
+              <span class="nav-roman">IX</span>
+            </button>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="footer-copy">© ShiftLab Hub ’26</div>
+          <div class="footer-meta">SDG 4 · Quality Education</div>
+          <div class="footer-meta">BMSIT&amp;M · Shift By Design</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- IMMERSIVE SCROLLABLE GRAPHICAL CONTENT -->
+    <main class="editions-canvas">
+
+      <!-- CHAPTER I: HERO STAGE -->
+      <section class="chapter hero-chapter" id="section-hero" data-nav="section-hero">
+        <div class="hero-grid">
+          <div class="hero-copy reveal-up">
+            <div class="chapter-kicker">
+              <span class="roman-badge">CHAPTER I</span>
+              <span class="kicker-sep">/</span>
+              <span>PROBLEM 4 · ZERO-LICENSE LAB EQUITY</span>
+            </div>
+
+            <h1 class="hero-title">
+              Practise every paid lab software.<br />
+              <em>Before tomorrow’s exam.</em>
+            </h1>
+
+            <p class="hero-lead">
+              No ₹1,20,000 SolidWorks or MATLAB license at home? Only <strong>one free hour</strong> between lectures?
+              Run browser-native demo compilers instantly from anywhere—or lock an unreserved campus lab workstation in 8 seconds.
+            </p>
+
+            <!-- Instant Dual-Path Bar: Software Picker -> Cloud Sandbox OR 1-Hr Campus Slot -->
+            <div class="quick-launcher-card">
+              <div class="ql-header">
+                <span class="ql-step">QUICK EXAM PREP ROUTER</span>
+                <span class="ql-status">● All 6 Cloud Engines Online · 3 Campus Labs Open (2–3 PM)</span>
+              </div>
+              <div class="ql-controls">
+                <label class="ql-field">
+                  <span class="ql-field-label">Required Exam Software</span>
+                  <select id="heroSoftwareSelect" onchange="syncHeroSoftware(this.value)">
+                    <option value="matlab">MATLAB R2026b — Engg. Mathematics Lab</option>
+                    <option value="solidworks">SolidWorks 2026 — CAED Orthographic &amp; 3D</option>
+                    <option value="python">Python + CUDA / PyTorch — AIML Practical</option>
+                    <option value="vivado">Xilinx Vivado / Verilog — Digital VLSI Lab</option>
+                    <option value="autocad">AutoCAD + Revit — Architecture &amp; Civil</option>
+                    <option value="biomed">PyMOL + R Biostats — Medical &amp; Life Sciences</option>
+                  </select>
+                </label>
+
+                <div class="ql-buttons">
+                  <button class="btn-primary-kinetic" onclick="launchSelectedHeroCompiler()">
+                    <span>Run Free Cloud Demo Now</span>
+                    <span class="btn-tag">0 Install</span>
+                  </button>
+                  <button class="btn-secondary-kinetic" onclick="reserveFromHero()">
+                    <span>Reserve 2–3 PM Campus PC</span>
+                    <span class="btn-tag green">14 Free</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-metrics">
+              <div class="metric-item">
+                <span class="metric-num">24+</span>
+                <span class="metric-caption">Paid Lab Suites in Free Browser Demo</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-num">&lt; 1.4s</span>
+                <span class="metric-caption">WebAssembly Compiler Cold Boot</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-num">2:00 PM</span>
+                <span class="metric-caption">Next Lecture-Free Campus Lab Slot</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive 3D Tilting Graphical Stage -->
+          <div class="hero-visual-stage reveal-up delay-1" id="heroTiltStage">
+            <div class="stage-backdrop-canvas-wrap">
+              <canvas id="heroAmbientCanvas" width="560" height="540"></canvas>
+
+              <!-- Floating Interactive Glass Cards inside Stage -->
+              <div class="floating-cartridge cart-matlab" onclick="scrollToSection('section-matlab')">
+                <div class="cart-top">
+                  <span class="cart-pill orange">ENGG · YR 1 · MATHS</span>
+                  <span class="cart-fps">60 FPS</span>
+                </div>
+                <div class="cart-title">MATLAB R2026b</div>
+                <div class="cart-sub">Eigenvalues · ODE45 · 3D Mesh</div>
+                <div class="cart-mini-wave">
+                  <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+
+              <div class="floating-cartridge cart-solidworks" onclick="scrollToSection('section-solidworks')">
+                <div class="cart-top">
+                  <span class="cart-pill blue">ENGG · YR 1 · CAED</span>
+                  <span class="cart-fps">WebGL CAD</span>
+                </div>
+                <div class="cart-title">SolidWorks Demo</div>
+                <div class="cart-sub">Iso Projections · Section Views</div>
+              </div>
+
+              <div class="floating-cartridge cart-slot" onclick="scrollToSection('section-slots')">
+                <div class="cart-top">
+                  <span class="cart-pill emerald">LIVE CAMPUS SYNC</span>
+                </div>
+                <div class="cart-title">BSN Block · Lab 304</div>
+                <div class="cart-sub">No Lecture 2–3 PM · PC-07 Ready</div>
+              </div>
+
+              <!-- Mini Floating Refractive Orb Mascot Preview -->
+              <div class="hero-orb-badge" onclick="scrollToSection('section-ai-orb')" title="Meet Lumi — Refractive AI Study Mascot">
+                <div class="glass-orb mini-orb">
+                  <div class="orb-refract-text">f(x)=sin(ωt) ∂u/∂t ∇²φ</div>
+                  <div class="orb-caustic"></div>
+                  <div class="orb-eyes">
+                    <span class="orb-eye"></span>
+                    <span class="orb-eye"></span>
+                  </div>
+                </div>
+                <div class="hero-orb-caption">
+                  <strong>Ask Lumi AI</strong>
+                  <span>Drop syllabus PDF → instant simplify</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC COURSE SELECTION BANNER (Updates live as student clicks Engineering -> Year -> Subject in Sidebar) -->
+      <section class="active-pathway-ribbon reveal-up" id="pathwayRibbon">
+        <div class="pathway-breadcrumbs">
+          <span class="crumb-muted">Selected Pathway</span>
+          <span class="crumb-arrow">→</span>
+          <span class="crumb-pill" id="crumbStream">Engineering</span>
+          <span class="crumb-arrow">→</span>
+          <span class="crumb-pill" id="crumbYear">1st Year (Sem I &amp; II)</span>
+          <span class="crumb-arrow">→</span>
+          <span class="crumb-pill highlight" id="crumbSubject">Engineering Maths — MATLAB</span>
+        </div>
+        <div class="pathway-cta-group">
+          <span class="pathway-license-save" id="crumbLicenseInfo">Saves ₹68,000/yr Student License</span>
+          <button class="pathway-launch-btn" id="crumbLaunchBtn" onclick="openCompilerPage('matlab')">
+            Open Free Online Compiler ↗
+          </button>
+        </div>
+      </section>
+
+      <!-- CHAPTER II: INTERACTIVE MATLAB FOR MATHS MODULE -->
+      <section class="chapter graphic-chapter" id="section-matlab" data-nav="section-matlab">
+        <div class="chapter-header reveal-up">
+          <div class="chapter-kicker">
+            <span class="roman-badge">CHAPTER II · A</span>
+            <span class="kicker-sep">/</span>
+            <span>ENGINEERING · YEAR 1 &amp; 2 · APPLIED MATHEMATICS</span>
+          </div>
+          <div class="chapter-title-row">
+            <div>
+              <h2 class="chapter-title">MATLAB Matrix &amp; Surface Sandbox</h2>
+              <p class="chapter-desc">
+                Interact with live 3D Fourier &amp; partial differential surfaces right on the page—then launch the built-in browser compiler pre-loaded with your Viva &amp; Lab Exam Cycle 1–8 scripts.
+              </p>
+            </div>
+            <div class="chapter-actions">
+              <button class="btn-primary-kinetic" onclick="openCompilerPage('matlab')">
+                <span>Launch MATLAB Free Compiler</span>
+                <span class="arrow-glyph">↗</span>
+              </button>
+              <button class="btn-outline-pill" onclick="prefillSlotAndScroll('matlab')">
+                <span>Book Lab 304 PC (2–3 PM)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heavy Graphical Interactive Viewport -->
+        <div class="studio-showcase matlab-showcase reveal-up">
+          <div class="studio-viewport-left">
+            <div class="viewport-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-title">figure_1_exam_prep.m — Interactive 3D Mesh (`z = sin(k·r)/r`)</div>
+              <div class="chrome-badge">Drag to Orbit · Live 60fps</div>
+            </div>
+            <div class="canvas-stage-box">
+              <canvas id="matlabSurfaceCanvas" width="680" height="400"></canvas>
+              <div class="canvas-hud-overlay">
+                <div class="hud-stat"><span>Peak Z</span><strong id="hudPeakZ">0.984</strong></div>
+                <div class="hud-stat"><span>Grid</span><strong>36 × 36</strong></div>
+                <div class="hud-stat"><span>Colormap</span><strong id="hudCmapName">Turbo</strong></div>
+              </div>
+            </div>
+            <div class="viewport-sliders">
+              <label class="v-slider">
+                <span>Wave Frequency (ω): <strong id="freqVal">2.4</strong></span>
+                <input type="range" min="1" max="5" step="0.1" value="2.4" oninput="updateMatlabParams(this.value, null)" />
+              </label>
+              <label class="v-slider">
+                <span>Damping (ζ): <strong id="dampVal">0.18</strong></span>
+                <input type="range" min="0.02" max="0.6" step="0.02" value="0.18" oninput="updateMatlabParams(null, this.value)" />
+              </label>
+              <div class="cmap-pills">
+                <button class="cmap-btn active" onclick="setMatlabColormap('turbo', this)">Turbo</button>
+                <button class="cmap-btn" onclick="setMatlabColormap('parula', this)">Parula</button>
+                <button class="cmap-btn" onclick="setMatlabColormap('coral', this)">Coral</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-inspector-right">
+            <div class="inspector-label">EXAM LAB CYCLES · READY TO PRACTISE</div>
+            <div class="exam-recipe-list">
+              <button class="recipe-card active" onclick="openCompilerWithPreset('matlab', 'eigen')">
+                <div class="recipe-num">01</div>
+                <div class="recipe-body">
+                  <strong>Eigenvalues, Cayley-Hamilton &amp; Diagonalization</strong>
+                  <span>`[V,D] = eig(A)` · Most asked Question 1 in Lab Internals</span>
+                </div>
+                <span class="recipe-go">Run →</span>
+              </button>
+
+              <button class="recipe-card" onclick="openCompilerWithPreset('matlab', 'ode45')">
+                <div class="recipe-num">02</div>
+                <div class="recipe-body">
+                  <strong>2nd-Order Differential Equations (`ode45`)</strong>
+                  <span>Damped harmonic oscillator plot &amp; phase portrait</span>
+                </div>
+                <span class="recipe-go">Run →</span>
+              </button>
+
+              <button class="recipe-card" onclick="openCompilerWithPreset('matlab', 'surf3d')">
+                <div class="recipe-num">03</div>
+                <div class="recipe-body">
+                  <strong>3D Meshgrid, Gradient &amp; Contour Fields</strong>
+                  <span>`[X,Y] = meshgrid(-8:.5:8)` · Full interactive plot output</span>
+                </div>
+                <span class="recipe-go">Run →</span>
+              </button>
+
+              <button class="recipe-card" onclick="openCompilerWithPreset('matlab', 'taylor')">
+                <div class="recipe-num">04</div>
+                <div class="recipe-body">
+                  <strong>Taylor Series &amp; Numerical Integration (`trapz`)</strong>
+                  <span>Compare Simpson’s 1/3rd rule vs exact symbolic integral</span>
+                </div>
+                <span class="recipe-go">Run →</span>
+              </button>
+            </div>
+
+            <div class="campus-availability-mini">
+              <div class="cam-icon">⚡</div>
+              <div class="cam-text">
+                <strong>Need full Simulink hardware toolbox?</strong>
+                <span>BSN Block Lab 304 has 14 free PCs during your 2:00–3:00 PM break.</span>
+              </div>
+              <button class="cam-cta" onclick="prefillSlotAndScroll('matlab')">1-Tap Hold</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER VI: INTERACTIVE SOLIDWORKS FOR CAED MODULE -->
+      <section class="chapter graphic-chapter" id="section-solidworks" data-nav="section-solidworks">
+        <div class="chapter-header reveal-up">
+          <div class="chapter-kicker">
+            <span class="roman-badge">CHAPTER VI</span>
+            <span class="kicker-sep">/</span>
+            <span>ENGINEERING · YEAR 1 · COMPUTER-AIDED ENGINEERING DRAWING (CAED)</span>
+          </div>
+          <div class="chapter-title-row">
+            <div>
+              <h2 class="chapter-title">SolidWorks 3D CAD &amp; Orthographic Simulator</h2>
+              <p class="chapter-desc">
+                Practise 1st-Angle projections, isometric assemblies, section planes, and tolerances directly in your browser without a 16 GB workstation GPU.
+              </p>
+            </div>
+            <div class="chapter-actions">
+              <button class="btn-primary-kinetic blue-accent" onclick="openCompilerPage('solidworks')">
+                <span>Open SolidWorks Cloud Sandbox</span>
+                <span class="arrow-glyph">↗</span>
+              </button>
+              <button class="btn-outline-pill" onclick="prefillSlotAndScroll('solidworks')">
+                <span>Book Mech CAD Lab 108 (2–3 PM)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="studio-showcase cad-showcase reveal-up">
+          <div class="studio-viewport-left cad-dark-blueprint">
+            <div class="viewport-chrome dark">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-title">flange_coupling_assy.SLDASM — Browser Parametric Kernel</div>
+              <div class="cad-view-tabs">
+                <button class="cad-vbtn active" onclick="setCadCamera('iso', this)">Isometric</button>
+                <button class="cad-vbtn" onclick="setCadCamera('front', this)">Front (VP)</button>
+                <button class="cad-vbtn" onclick="setCadCamera('top', this)">Top (HP)</button>
+                <button class="cad-vbtn" onclick="setCadCamera('side', this)">Left Profile</button>
+              </div>
+            </div>
+
+            <div class="canvas-stage-box dark-grid">
+              <canvas id="solidworksCanvas" width="680" height="400"></canvas>
+              <div class="cad-dimension-tag" id="cadDimOverlay">Ø120 mm · Pitch Ø84 mm · 4×M10 Thru</div>
+            </div>
+
+            <div class="viewport-sliders dark-bar">
+              <label class="v-slider">
+                <span>Exploded Assembly Distance: <strong id="explodeVal">22%</strong></span>
+                <input type="range" min="0" max="100" value="22" oninput="updateCadExplode(this.value)" />
+              </label>
+              <label class="v-slider">
+                <span>Flange Outer Radius: <strong id="radiusVal">60 mm</strong></span>
+                <input type="range" min="42" max="82" value="60" oninput="updateCadRadius(this.value)" />
+              </label>
+              <button class="cad-wire-toggle" id="wireToggleBtn" onclick="toggleCadWireframe()">Mode: Shaded + Edges</button>
+            </div>
+          </div>
+
+          <div class="studio-inspector-right">
+            <div class="inspector-label">CAED PRACTICAL EXAM DRILLS</div>
+            <div class="cad-drill-grid">
+              <div class="cad-drill-item" onclick="openCompilerWithPreset('solidworks', 'pentagonal')">
+                <span class="drill-tag">PROJECTIONS OF SOLIDS</span>
+                <h4>Hexagonal Pyramid Inclined to HP &amp; VP</h4>
+                <p>Step-by-step beta-angle locus builder + auto-dimension check.</p>
+                <span class="drill-link">Practise in Cloud CAD →</span>
+              </div>
+
+              <div class="cad-drill-item" onclick="openCompilerWithPreset('solidworks', 'isometric')">
+                <span class="drill-tag">ISOMETRIC TO ORTHOGRAPHIC</span>
+                <h4>Machine Bracket &amp; Plummer Block Views</h4>
+                <p>Slice 3D solid live to verify Front, Top &amp; Side hidden dashed lines.</p>
+                <span class="drill-link">Practise in Cloud CAD →</span>
+              </div>
+
+              <div class="cad-drill-item" onclick="openCompilerWithPreset('solidworks', 'development')">
+                <span class="drill-tag">DEVELOPMENT OF SURFACES</span>
+                <h4>Truncated Cone &amp; Square Prism Lateral Unfold</h4>
+                <p>Interactive sheet-metal unfold animation for rapid exam revision.</p>
+                <span class="drill-link">Practise in Cloud CAD →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER III–V: MULTI-DISCIPLINARY BENTO (MEDICAL, ARCHITECTURE, VLSI & AIML) -->
+      <section class="chapter multi-stream-chapter" id="section-streams" data-nav="section-streams">
+        <div class="chapter-header reveal-up">
+          <div class="chapter-kicker">
+            <span class="roman-badge">CHAPTERS III — V</span>
+            <span class="kicker-sep">/</span>
+            <span>EVERY DEGREE · EVERY YEAR · ZERO BARRIERS</span>
+          </div>
+          <h2 class="chapter-title">One Hub Across Engineering, Medical &amp; Design</h2>
+          <p class="chapter-desc">
+            Select any department in the transparent left index—every specialized proprietary suite has an instant browser demo sandbox and campus workstation mapping.
+          </p>
+        </div>
+
+        <div class="bento-streams-grid reveal-up">
+          <article class="stream-bento-card theme-med" onclick="openCompilerPage('biomed')">
+            <div class="sb-top">
+              <span class="sb-roman">III · MEDICAL &amp; LIFE SCIENCES</span>
+              <span class="sb-badge">Free Demo Ready</span>
+            </div>
+            <h3>PyMOL Molecular Docking &amp; R/SPSS Biostatistics</h3>
+            <p>Inspect 3D protein folding ribbons, run ANOVA / Kaplan-Meier clinical survival scripts, and quiz pharmacology pathways with Lumi AI.</p>
+            <div class="sb-tags">
+              <span>Phase I Anatomy 3D</span>
+              <span>Phase II Biostats</span>
+              <span>Clinical ECG Sim</span>
+            </div>
+            <div class="sb-cta">Launch BioMed Cloud Sandbox ↗</div>
+          </article>
+
+          <article class="stream-bento-card theme-arch" onclick="openCompilerPage('autocad')">
+            <div class="sb-top">
+              <span class="sb-roman">IV · ARCHITECTURE &amp; CIVIL</span>
+              <span class="sb-badge">DXF / BIM Live</span>
+            </div>
+            <h3>AutoCAD 2D Drafting, Revit BIM &amp; STAAD Truss</h3>
+            <p>Snap layers, test structural bending-moment diagrams, and export exam submission sheets directly from any student Chromebook or tablet.</p>
+            <div class="sb-tags">
+              <span>Studio 1 Drafting</span>
+              <span>Structural FEA</span>
+              <span>Solar Massing</span>
+            </div>
+            <div class="sb-cta">Launch AutoCAD / Truss Demo ↗</div>
+          </article>
+
+          <article class="stream-bento-card theme-aiml" onclick="openCompilerPage('python')">
+            <div class="sb-top">
+              <span class="sb-roman">II · C · AIML &amp; VLSI CIRCUITS</span>
+              <span class="sb-badge">WebGPU Accelerated</span>
+            </div>
+            <h3>Python PyTorch Lab + Verilog Waveform Bench</h3>
+            <p>Execute neural network training loops, OpenCV image filters, and digital logic timing diagrams without local CUDA or 40 GB Vivado installs.</p>
+            <div class="sb-tags">
+              <span>DSA &amp; Python</span>
+              <span>Verilog HDL</span>
+              <span>CNNs &amp; NLP</span>
+            </div>
+            <div class="sb-cta">Launch Code &amp; HDL Compiler ↗</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- CHAPTER VII: PROBLEM STATEMENT 4 CORE — 1-HOUR CAMPUS LAB FINDER & INSTANT SEAT RESERVATION -->
+      <section class="chapter slots-chapter" id="section-slots" data-nav="section-slots">
+        <div class="chapter-header reveal-up">
+          <div class="chapter-kicker">
+            <span class="roman-badge">CHAPTER VII</span>
+            <span class="kicker-sep">/</span>
+            <span>CAMPUS LAB SYNCHRONIZER · 1-HOUR BREAK BETWEEN CLASSES</span>
+          </div>
+          <div class="chapter-title-row">
+            <div>
+              <h2 class="chapter-title">Where Can I Practise on Campus Right Now?</h2>
+              <p class="chapter-desc">
+                Need full hardware performance before tomorrow’s practical exam? Filter by your required software and your <strong>1-hour free window</strong>—lecture-booked labs are automatically greyed out so you never walk to a locked door.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="slot-finder-shell reveal-up">
+          <!-- Filter Controls Bar -->
+          <div class="slot-filters-bar">
+            <div class="sf-group">
+              <label>1. Required Software Package</label>
+              <div class="sf-pills" id="slotSoftwarePills">
+                <button class="sf-pill active" data-sw="matlab" onclick="filterCampusLabs('matlab', this)">MATLAB R2026b</button>
+                <button class="sf-pill" data-sw="solidworks" onclick="filterCampusLabs('solidworks', this)">SolidWorks 2026</button>
+                <button class="sf-pill" data-sw="python" onclick="filterCampusLabs('python', this)">Python + CUDA</button>
+                <button class="sf-pill" data-sw="vivado" onclick="filterCampusLabs('vivado', this)">Xilinx Vivado</button>
+                <button class="sf-pill" data-sw="autocad" onclick="filterCampusLabs('autocad', this)">AutoCAD 2026</button>
+              </div>
+            </div>
+
+            <div class="sf-group">
+              <label>2. Your 1-Hour Free Window Today</label>
+              <div class="sf-pills" id="slotTimePills">
+                <button class="sf-pill" data-time="13:00" onclick="filterSlotTime('13:00 – 14:00', this)">1:00 – 2:00 PM</button>
+                <button class="sf-pill active" data-time="14:00" onclick="filterSlotTime('2:00 – 3:00 PM', this)">2:00 – 3:00 PM ★ My Break</button>
+                <button class="sf-pill" data-time="15:00" onclick="filterSlotTime('3:00 – 4:00 PM', this)">3:00 – 4:00 PM</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="slot-workspace-grid">
+            <!-- Left: Lab Cards List (Shows Available vs Reserved for Lectures!) -->
+            <div class="lab-cards-column" id="campusLabsList">
+              <!-- Populated dynamically via app.js -->
+            </div>
+
+            <!-- Right: Interactive Seat Map & 1-Tap Reservation Pass -->
+            <div class="seat-picker-panel">
+              <div class="spp-header">
+                <div>
+                  <span class="spp-eyebrow" id="selectedLabBuilding">BSN BLOCK · 3RD FLOOR · 2 MIN WALK</span>
+                  <h3 class="spp-title" id="selectedLabName">AIML &amp; Computation Lab 304</h3>
+                </div>
+                <span class="spp-live-tag">● Live Telemetry · Updated 12s ago</span>
+              </div>
+
+              <div class="spp-legend">
+                <span><i class="dot-free"></i> Has Required Software (Click to Pick)</span>
+                <span><i class="dot-selected"></i> Your Hold</span>
+                <span><i class="dot-busy"></i> Occupied</span>
+              </div>
+
+              <div class="seat-matrix" id="seatMatrixGrid" role="grid" aria-label="Lab Computer Seats">
+                <!-- Interactive PC seats rendered by JS -->
+              </div>
+
+              <div class="booking-confirm-bar" id="bookingConfirmBar">
+                <div class="bcb-details">
+                  <div class="bcb-pc" id="bcbSeatLabel">Workstation PC-07 Selected</div>
+                  <div class="bcb-meta" id="bcbMetaLabel">MATLAB R2026b Verified · Today 2:00 – 3:00 PM (60 mins)</div>
+                </div>
+                <button class="btn-reserve-confirm" id="reserveConfirmBtn" onclick="confirmSeatReservation()">
+                  Reserve 1-Hr Slot →
+                </button>
+              </div>
+
+              <!-- Confirmed Ticket State (Animated Reveal) -->
+              <div class="reservation-ticket" id="reservationTicket" hidden>
+                <div class="ticket-check">✓</div>
+                <div class="ticket-info">
+                  <strong id="ticketHeadline">Reserved! PC-07 Locked for 2:00 – 3:00 PM</strong>
+                  <span id="ticketSubline">BSN Block Lab 304 · Auto-login PIN: #4829 · MATLAB R2026b pre-warmed</span>
+                </div>
+                <button class="ticket-cloud-btn" onclick="openCompilerPage(currentSlotSoftware)">
+                  Warm Up in Cloud Demo Now ↗
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER VIII: THE REFRACTIVE GLASS-ORB AI MASCOT ("LUMI") & INTERACTIVE NOTES SIMPLIFIER -->
+      <section class="chapter ai-orb-chapter" id="section-ai-orb" data-nav="section-ai-orb">
+        <div class="chapter-header reveal-up">
+          <div class="chapter-kicker">
+            <span class="roman-badge">CHAPTER VIII</span>
+            <span class="kicker-sep">/</span>
+            <span>GEMINI-POWERED STUDY COMPANION · REFRACTIVE LENS MASCOT</span>
+          </div>
+          <div class="chapter-title-row">
+            <div>
+              <h2 class="chapter-title">Meet Lumi — Drop Dense Notes, Watch Concepts Crystallize</h2>
+              <p class="chapter-desc">
+                Paste any textbook paragraph, lab manual, or syllabus topic. Lumi glides across your study material, refracting complex jargon into highlighted visual callouts—and answers live Viva doubts via Google Gemini.
+              </p>
+            </div>
+            <div class="gemini-key-box">
+              <button class="gemini-connect-pill" onclick="toggleGeminiKeyPopover()" id="geminiStatusBtn">
+                <span class="gem-spark">✦</span>
+                <span id="geminiStatusText">Gemini AI Engine Ready (Configure Live API Key)</span>
+              </button>
+              <div class="gemini-popover" id="geminiPopover" hidden>
+                <label>Connect Google Gemini API Key (Optional — enables live `gemini-2.5-flash` streaming)</label>
+                <div class="gp-row">
+                  <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (leave blank for built-in Smart Tutor)" />
+                  <button onclick="saveGeminiKey()">Save</button>
+                </div>
+                <small>Stored only in browser session memory. Built-in Exam Simplifier &amp; Viva Tutor works immediately even without a key!</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-Column Interactive Study Lens + Live Gemini Doubt Chat -->
+        <div class="orb-study-grid reveal-up">
+
+          <!-- LEFT: Exact Visual Homage to the Irakkkl Refractive Glass-Orb Manuscript Highlighter! -->
+          <div class="manuscript-lens-card" id="manuscriptCard">
+            <div class="ml-toolbar">
+              <div class="ml-topic-pills">
+                <button class="ml-pill active" onclick="loadStudyPassage('matlab', this)">Fourier &amp; Eigen Lab Notes</button>
+                <button class="ml-pill" onclick="loadStudyPassage('caed', this)">CAED Orthographic Rules</button>
+                <button class="ml-pill" onclick="loadStudyPassage('quantum', this)">Quantum Cryptography</button>
+                <button class="ml-pill" onclick="toggleCustomNotesPaste()">+ Paste My Notes</button>
+              </div>
+              <button class="ml-scan-btn" onclick="triggerOrbScanAnimation()">
+                <span>✦ Glide Orb &amp; Simplify</span>
+              </button>
+            </div>
+
+            <!-- Optional Custom Paste Drawer -->
+            <div class="custom-notes-drawer" id="customNotesDrawer" hidden>
+              <textarea id="customNotesInput" rows="3" placeholder="Paste any dense lecture notes, theorem, or lab viva procedure here..."></textarea>
+              <button onclick="applyCustomNotes()">Simplify with Lumi Orb →</button>
+            </div>
+
+            <!-- The Editorial Monospace Reading Surface with Coral Highlights, Constellation Nodes & Floating Refractive Glass Orb! -->
+            <div class="manuscript-surface" id="manuscriptSurface">
+              <!-- Constellation SVG overlay for the subtle orange geometric node lines & triangles -->
+              <svg class="constellation-svg" id="constellationSvg" viewBox="0 0 640 420" preserveAspectRatio="none"></svg>
+
+              <div class="manuscript-paragraphs" id="manuscriptParagraphs">
+                <!-- Populated dynamically with faded top/bottom paragraphs + coral highlighted key phrases + orange triangle markers -->
+              </div>
+
+              <!-- THE FLOATING REFRACTIVE GLASS-ORB MASCOT (Draggable & Interactive!) -->
+              <div class="floating-orb-actor" id="lumiOrbActor" title="Drag me over text to refract & inspect!">
+                <div class="glass-orb hero-orb" id="mainGlassOrb">
+                  <div class="orb-refract-text" id="orbRefractedText">
+                    eig(A) λv = Av<br/>det(A - λI) = 0<br/>mesh surf(X,Y)
+                  </div>
+                  <div class="orb-caustic"></div>
+                  <div class="orb-rim-glow"></div>
+                  <div class="orb-eyes" id="mainOrbEyes">
+                    <span class="orb-eye"></span>
+                    <span class="orb-eye"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Simplified Key Takeaway Strip generated by Lumi -->
+            <div class="lumi-digest-strip" id="lumiDigestStrip">
+              <span class="digest-tag">LUMI 10-SEC EXAM SUMMARY</span>
+              <p id="lumiDigestText">
+                Eigenvalues measure how a matrix stretches space along invariant axes. In tomorrow’s MATLAB viva, write <code>[V, D] = eig(A)</code>—columns of <code>V</code> are eigenvectors and diagonal of <code>D</code> holds λ!
+              </p>
+            </div>
+          </div>
+
+          <!-- RIGHT: Live AI Doubt & Viva Tutor Chat -->
+          <div class="ai-tutor-panel">
+            <div class="atp-header">
+              <div class="atp-mascot-mini">
+                <div class="glass-orb tiny-orb">
+                  <div class="orb-caustic"></div>
+                  <div class="orb-eyes"><span class="orb-eye"></span><span class="orb-eye"></span></div>
+                </div>
+                <div>
+                  <h4>Lumi Exam Doubt Solver</h4>
+                  <span id="tutorModelBadge">Gemini Hybrid Tutor · Context: Practical Lab Exam</span>
+                </div>
+              </div>
+              <label class="upload-study-btn" title="Upload .txt / .md / .py / .m study file">
+                <input type="file" accept=".txt,.md,.m,.py,.c,.v,.csv" hidden onchange="handleStudyFileUpload(event)" />
+                <span>📎 Upload Notes</span>
+              </label>
+            </div>
+
+            <div class="chat-stream" id="aiChatStream">
+              <div class="chat-bubble assistant">
+                <div class="cb-meta">Lumi · Study Mascot</div>
+                <div class="cb-text">
+                  Hey! Tomorrow’s practical exam is totally doable. Ask me any viva doubt (e.g., <em>"Explain ode45 vs dsolve in MATLAB"</em> or <em>"1st angle vs 3rd angle projection in CAED"</em>), or upload a lab sheet and I’ll break it into 3 bullet points!
+                </div>
+              </div>
+            </div>
+
+            <div class="quick-prompt-chips">
+              <button onclick="askLumiPreset('Give me 3 must-know Viva answers for MATLAB Eigenvalues & ODE45')">MATLAB Viva Top 3</button>
+              <button onclick="askLumiPreset('How do I never confuse HP and VP inclinations in SolidWorks CAED?')">CAED HP/VP Trick</button>
+              <button onclick="askLumiPreset('Make a 45-minute cramming plan for my 2:00-3:00 PM free lab hour')">1-Hr Lab Cram Plan</button>
+            </div>
+
+            <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+              <input type="text" id="chatUserPrompt" placeholder="Ask any exam doubt or paste a tricky formula..." autocomplete="off" />
+              <button type="submit" id="chatSendBtn">Ask ↗</button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       SECOND PAGE / FULL-SCREEN VIEW: ONLINE FREE CLOUD COMPILER & DEMO SANDBOX
+       ======================================================================== -->
+  <section class="compiler-fullscreen-view" id="compilerPage" hidden aria-label="Online Free Demo Compiler">
+    <header class="compiler-topbar">
+      <div class="ct-left">
+        <button class="back-to-hub-btn" onclick="closeCompilerPage()">
+          <span>← Back to ShiftLab Hub</span>
+        </button>
+        <div class="ct-divider"></div>
+        <div class="ct-suite-tabs" id="compilerSuiteTabs">
+          <button class="ct-tab active" data-suite="matlab" onclick="switchCompilerSuite('matlab')">MATLAB R2026b Demo</button>
+          <button class="ct-tab" data-suite="solidworks" onclick="switchCompilerSuite('solidworks')">SolidWorks CAED Cloud</button>
+          <button class="ct-tab" data-suite="python" onclick="switchCompilerSuite('python')">Python / AIML Lab</button>
+          <button class="ct-tab" data-suite="vivado" onclick="switchCompilerSuite('vivado')">Verilog HDL Waveforms</button>
+          <button class="ct-tab" data-suite="biomed" onclick="switchCompilerSuite('biomed')">BioMed R / Molecular</button>
+          <button class="ct-tab" data-suite="autocad" onclick="switchCompilerSuite('autocad')">AutoCAD / Truss 2D</button>
+        </div>
+      </div>
+
+      <div class="ct-right">
+        <span class="cloud-kernel-pill">● Free Student Cloud Kernel · 0 License Cost</span>
+        <button class="run-code-btn" onclick="executeCompilerCode()">
+          <span>▶ Run / Render Exam Output</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="compiler-workbench">
+      <!-- Left: Exam Problem Templates & File Explorer -->
+      <aside class="cw-sidebar">
+        <div class="cws-heading">LAB EXAM TEMPLATES</div>
+        <div class="cws-preset-list" id="compilerPresetList">
+          <!-- Populated dynamically per software suite -->
+        </div>
+
+        <div class="cws-campus-box">
+          <div class="cws-cb-title">1-Hr Campus Slot Sync</div>
+          <p>Your code &amp; CAD state auto-syncs if you walk into <strong>BSN Lab 304 (2:00 PM)</strong>.</p>
+          <button onclick="closeCompilerPage(); setTimeout(()=>scrollToSection('section-slots'), 180)">
+            View Reserved Seat PC-07 →
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center: Code / Parametric Script Editor -->
+      <div class="cw-editor-pane">
+        <div class="cwe-header">
+          <span class="cwe-filename" id="compilerFileName">lab_exam_practice.m</span>
+          <span class="cwe-hint">Editable Live · Press Ctrl+Enter or click ▶ Run</span>
+        </div>
+        <div class="cwe-body">
+          <div class="line-numbers" id="editorLineNumbers">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14</div>
+          <textarea id="compilerCodeEditor" spellcheck="false" oninput="syncLineNumbers()"></textarea>
+        </div>
+        <div class="cwe-console">
+          <div class="console-header">
+            <span>STDOUT / WORKSPACE VARIABLES</span>
+            <span id="execTimeBadge">Executed in 18 ms</span>
+          </div>
+          <pre id="compilerConsoleOutput"></pre>
+        </div>
+      </div>
+
+      <!-- Right: Live Graphical Plot / 3D CAD Output + Floating Lumi AI Helper -->
+      <div class="cw-visual-pane">
+        <div class="cwv-header">
+          <span id="visualPaneTitle">GRAPHICAL FIGURE / 3D VIEWPORT OUTPUT</span>
+          <span class="cwv-tag">Interactive Canvas</span>
+        </div>
+        <div class="cwv-canvas-wrap">
+          <canvas id="compilerOutputCanvas" width="520" height="330"></canvas>
+        </div>
+
+        <!-- Embedded Lumi Mascot Copilot inside the Compiler! -->
+        <div class="cwv-ai-dock">
+          <div class="cwv-ai-top">
+            <div class="glass-orb tiny-orb">
+              <div class="orb-caustic"></div>
+              <div class="orb-eyes"><span class="orb-eye"></span><span class="orb-eye"></span></div>
+            </div>
+            <strong>Ask Lumi about this code / CAD drawing</strong>
+            <button class="explain-code-btn" onclick="explainCurrentCompilerCode()">✦ Explain Line-by-Line</button>
+          </div>
+          <div class="cwv-ai-response" id="compilerAiExplanation">
+            Click <strong>"✦ Explain Line-by-Line"</strong> or edit the parameters above and hit <strong>▶ Run</strong> to test variations before tomorrow’s practical!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       EVENT 1 (SHIFT BY DESIGN) SUBMISSION BRIEF & FIGMA EXPORT MODAL
+       ======================================================================== -->
+  <div class="modal-backdrop" id="submissionModal" hidden onclick="if(event.target===this)closeSubmissionModal()">
+    <div class="submission-modal-card">
+      <div class="sm-header">
+        <div>
+          <span class="sm-badge">EVENT 1 — SHIFT BY DESIGN · OFFICIAL SUBMISSION KIT</span>
+          <h3>Problem Statement 4 + Editable Figma Vector Screens</h3>
+        </div>
+        <button class="sm-close" onclick="closeSubmissionModal()">✕</button>
+      </div>
+
+      <div class="sm-body">
+        <div class="rubric-box">
+          <div class="rb-row">
+            <span class="rb-label">Problem Title</span>
+            <strong class="rb-val">4. Where Can I Practise Before the Lab Exam?</strong>
+          </div>
+          <div class="rb-row">
+            <span class="rb-label">Linked SDG</span>
+            <strong class="rb-val sdg-pill">SDG 4 — Quality Education</strong>
+          </div>
+          <div class="rb-row">
+            <span class="rb-label">Two-Sentence Explanation (Who it’s for &amp; how it helps)</span>
+            <p class="rb-sentences" id="officialTwoSentences">
+              This platform is designed for university students preparing for practical lab exams who lack expensive licensed software at home and only have a one-hour break between classes. It lets them instantly locate and reserve an open, lecture-free campus lab computer with their exact software package for that hour—or practise immediately from anywhere using built-in free browser demo compilers and an AI study tutor.
+            </p>
+            <button class="copy-brief-btn" onclick="copySubmissionBrief(this)">Copy Submission Text</button>
+          </div>
+        </div>
+
+        <div class="figma-export-box">
+          <h4>Import Straight into Figma (100% Editable Vector Layers)</h4>
+          <p>
+            Download either high-resolution layered SVG artboard below and drag-and-drop the <code>.svg</code> file directly onto your Figma canvas—every frame, typography node, borderless Roman-numeral sidebar, 3D viewport, seat grid, and Lumi glass-orb mascot imports as crisp editable Figma vector groups!
+          </p>
+          <div class="figma-dl-row">
+            <a class="figma-dl-btn primary" href="figma-screens/01-ShiftLab-Landing-Hub.svg" download="01-ShiftLab-Landing-Hub.svg">
+              <span>⬇ Download Screen 1: Immersive Hub &amp; 1-Hr Lab Finder (.svg)</span>
+            </a>
+            <a class="figma-dl-btn" href="figma-screens/02-ShiftLab-Compiler-AI-Workspace.svg" download="02-ShiftLab-Compiler-AI-Workspace.svg">
+              <span>⬇ Download Screen 2: Online Free Compiler &amp; AI Orb (.svg)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="liquid-glass-agent.js"></script>
+</body>
+</html>
