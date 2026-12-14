@@ -223,7 +223,7 @@ function scrollToSection(id) {
 }
 
 // --------------------------------------------------------------------------
-// 2. TOP GEMINI-STYLE AI AGENT COMMAND STUDIO
+// 2. TOP CLEAN WHITE LUMI SEARCH BAR
 // --------------------------------------------------------------------------
 function setTopAgentMode(mode) {
   topAgentMode = mode;
@@ -232,23 +232,9 @@ function setTopAgentMode(mode) {
   const inp = document.getElementById("topAiPromptInput");
   if (inp) {
     inp.placeholder = mode === "task"
-      ? "Task Mode — e.g., 'Open C++ compiler', 'Show 3D facial arteries', 'Run chemistry titration', 'Book 2 PM PC'..."
-      : "Ask Lumi / Gemini — simplify notes, Viva questions in C/C++/Java/MATLAB/Anatomy/Physics/Chemistry...";
+      ? "Task Mode — e.g., 'Open C++ compiler', 'Show full-body anatomy', 'Run chemistry titration', 'Book 2 PM PC'..."
+      : "Ask Lumi — search any subject, run C/C++/Java/MATLAB, explore full-body anatomy, or book a 2 PM lab PC...";
   }
-}
-
-function runTopStarter(kind) {
-  if (kind === "c-cpp-java") openCompilerPage("cpp");
-  else if (kind === "anatomy") window.lumiAgentAPI?.escortTo("#anatomyStudio", "Inspect 14 cranio-cervical muscles, arteries & nerves—or drag the Sagittal Split slider!");
-  else if (kind === "phys-chem") window.lumiAgentAPI?.escortTo("#section-sci-labs", "Left: Ray-Optics & CRO Physics Bench · Right: Acid-Base Burette Titration!");
-  else if (kind === "book-slot") {
-    prefillSlotAndScroll("matlab");
-    window.lumiAgentAPI?.escortTo("#reserveConfirmBtn", "14 PCs free for your 2:00 – 3:00 PM break! Lock PC-07 right here.");
-  }
-}
-
-function triggerGuidedTourFromTop() {
-  window.lumiAgentAPI?.escortTo("#section-hero", "Step 1: Pick any coding language, CAD tool, or virtual science simulator—zero licenses needed!");
 }
 
 function startVoicePrompt() {
@@ -256,7 +242,7 @@ function startVoicePrompt() {
   const inp = document.getElementById("topAiPromptInput");
   if (!SR) {
     if (inp) {
-      inp.value = "Explain External Carotid Artery branches & open 3D Z-Anatomy";
+      inp.value = "Explain all 11 organ systems of the human body & heart circulation";
       inp.focus();
     }
     return;
@@ -277,6 +263,7 @@ function handleTopOmniboxSubmit(e) {
   const q = (inp?.value || "").trim();
   if (!q) return;
   inp.value = "";
+  inp.blur();
   executeTopPrompt(q);
 }
 
@@ -284,26 +271,28 @@ async function executeTopPrompt(q) {
   const outBox = document.getElementById("topAiLiveOutput");
   const body = document.getElementById("taloBody");
   const badge = document.getElementById("taloBadge");
+  const selectedTutor = document.getElementById("topModelSelect")?.value === "campus-tutor"
+    ? "CAMPUS TUTOR"
+    : "LUMI";
   if (!outBox || !body) return;
 
   outBox.removeAttribute("hidden");
   const low = q.toLowerCase();
 
-  // Check if user wants a direct website navigation/task action
   const isNavIntent = topAgentMode === "task" ||
     /^(open|launch|go to|take me|book|reserve|run)\b/i.test(q);
 
   if (isNavIntent) {
-    badge.textContent = "✦ LUMI TASK AGENT · EXECUTED LIVE";
+    badge.textContent = `✦ ${selectedTutor} · ACTION EXECUTED`;
     if (low.includes("c++") || low.includes("cpp")) { body.innerHTML = "Launching <strong>C++23 STL Cloud Compiler</strong>..."; setTimeout(() => openCompilerPage("cpp"), 320); return; }
     if (low.includes("java")) { body.innerHTML = "Launching <strong>Java 25 Multithreading & OOP Compiler</strong>..."; setTimeout(() => openCompilerPage("java"), 320); return; }
     if (low.includes("html") || low.includes("css")) { body.innerHTML = "Launching <strong>HTML5 / CSS3 / JS Live Preview Sandbox</strong>..."; setTimeout(() => openCompilerPage("html"), 320); return; }
     if (/\bc\b/.test(low) || low.includes("gcc")) { body.innerHTML = "Launching <strong>C (GCC 14) Pointers & DSA Compiler</strong>..."; setTimeout(() => openCompilerPage("c"), 320); return; }
     if (low.includes("matlab")) { body.innerHTML = "Launching <strong>MATLAB R2026b Demo Compiler</strong>..."; setTimeout(() => openCompilerPage("matlab"), 320); return; }
     if (low.includes("solidworks") || low.includes("caed")) { body.innerHTML = "Launching <strong>SolidWorks 3D CAED Cloud Sandbox</strong>..."; setTimeout(() => openCompilerPage("solidworks"), 320); return; }
-    if (low.includes("anatomy") || low.includes("biology") || low.includes("human")) {
-      body.innerHTML = "Scrolling to <strong>Complete 3D Human Z-Anatomy Dissection Studio</strong>...";
-      window.lumiAgentAPI?.escortTo("#anatomyStudio", "Peel back skin-to-muscle layers or click any Latin artery/muscle card!");
+    if (low.includes("anatomy") || low.includes("biology") || low.includes("human") || low.includes("body")) {
+      body.innerHTML = "Scrolling to <strong>Complete Full-Body Human 3D Anatomy Atlas</strong>...";
+      window.lumiAgentAPI?.escortTo("#anatomyStudio", "Explore every human organ system from Brain & Heart to Kidneys, Femur & Sciatic Nerve!");
       return;
     }
     if (low.includes("phys") || low.includes("chem") || low.includes("titration") || low.includes("optics")) {
@@ -318,30 +307,12 @@ async function executeTopPrompt(q) {
     }
   }
 
-  badge.textContent = sessionGeminiKey ? "✦ GOOGLE GEMINI 2.5 LIVE RESPONSE" : "✦ LUMI · SMART EXAM & VIVA TUTOR";
-  body.innerHTML = "<em>Synthesizing exam-ready breakdown...</em>";
-
-  if (sessionGeminiKey) {
-    try {
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(sessionGeminiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `You are Lumi on ShiftLab ’26, helping a university student prepare for practical lab exams (C, C++, Java, HTML, MATLAB, SolidWorks CAED, Physics, Chemistry, 3D Human Anatomy). Give a concise, high-yield 3-bullet answer.\n\nQuestion: ${q}` }] }]
-        })
-      });
-      const json = await resp.json();
-      const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (txt) {
-        body.innerHTML = formatMarkdownLite(txt);
-        return;
-      }
-    } catch (_) {}
-  }
+  badge.textContent = `✦ ${selectedTutor} · STUDY & VIVA GUIDE`;
+  body.innerHTML = "<em>Preparing concise exam breakdown...</em>";
 
   setTimeout(() => {
     body.innerHTML = generateSmartExamAnswer(q);
-  }, 260);
+  }, 240);
 }
 
 // Hero Quick Router
@@ -394,75 +365,108 @@ function initScrollChoreography() {
 }
 
 // --------------------------------------------------------------------------
-// 4. COMPLETE 3D CRANIO-CERVICAL & VASCULAR Z-ANATOMY DISSECTION STUDIO
-//    (Modeled directly after Image 4 — Skin/Muscle Sagittal Split + Arteries + Veins + CN VII!)
+// 4. COMPLETE FULL HUMAN BODY 3D ANATOMY & ORGAN SYSTEMS ATLAS (HEAD TO TOE!)
+//    - Region 1: Full Human Body (Brain, Heart, Lungs, Liver, Stomach, Kidneys,
+//                206-Bone Skeleton, Upper & Lower Limb Muscles, Aorta/IVC & Sciatic Nerve)
+//    - Region 2: Thorax, 4-Chambered Heart & Abdominal Viscera Zoom
+//    - Region 3: Head, Brain & Cranio-Cervical Zoom
 // --------------------------------------------------------------------------
-const ANATOMY_PARTS = {
-  occipitofrontalis: {
-    x: 0.56, y: 0.19, side: "left",
-    note: "<strong>Frontal Belly of Occipitofrontalis (Venter frontalis):</strong> Elevates eyebrows &amp; wrinkles forehead skin horizontally. <em>Origin:</em> Epicranial aponeurosis · <em>Innervation:</em> Temporal branches of Facial Nerve (CN VII) · <em>Blood Supply:</em> Supraorbital &amp; superficial temporal arteries."
+const ANATOMY_REGIONS = {
+  fullbody: {
+    defaultPart: "fb_heart",
+    parts: {
+      fb_brain: { side: "left", x: 0.50, y: 0.08, title: "Cerebrum, Brainstem & Cranium", latin: "Encephalon & Neurocranium", note: "<strong>Central Nervous System (Brain &amp; Cranium):</strong> ~86 billion neurons across Frontal, Parietal, Temporal &amp; Occipital lobes + Cerebellum &amp; Brainstem (Midbrain, Pons, Medulla). Perfused by Internal Carotid &amp; Vertebral arteries forming the <em>Circle of Willis</em>." },
+      fb_lungs: { side: "left", x: 0.56, y: 0.25, title: "Lungs, Trachea & Bronchial Tree", latin: "Pulmones & Arbor bronchialis", note: "<strong>Respiratory System (Right 3-Lobed &amp; Left 2-Lobed Lungs):</strong> ~300 million alveoli (~70 m² gas-exchange area). Diaphragm (phrenic nerve C3–C5) contracts downward creating negative intrathoracic pressure for inspiration." },
+      fb_heart: { side: "left", x: 0.52, y: 0.27, title: "4-Chambered Heart & Aortic Arch", latin: "Cor & Arcus aortae", note: "<strong>Cardiovascular Pump (Heart):</strong> Deoxygenated blood enters Right Atrium (SVC/IVC) → Tricuspid Valve → Right Ventricle → Pulmonary Trunk → Lungs → Left Atrium → Mitral Valve → thick-walled Left Ventricle → Aortic Arch (CO ≈ 5 L/min at rest)." },
+      fb_liver: { side: "left", x: 0.45, y: 0.35, title: "Liver, Gallbladder & Portal Triad", latin: "Hepar & Vesica biliaris", note: "<strong>Hepatobiliary System (Liver — Largest Internal Organ, ~1.5 kg):</strong> Dual blood supply: 75% nutrient-rich <em>Hepatic Portal Vein</em> + 25% oxygenated <em>Hepatic Artery Proper</em>. Synthesizes bile, albumin, clotting factors &amp; detoxifies metabolites." },
+      fb_kidneys: { side: "left", x: 0.55, y: 0.40, title: "Kidneys, Renal Vessels & Ureters", latin: "Renes & Arteria renalis", note: "<strong>Renal &amp; Urinary System (Paired Retroperitoneal T12–L3):</strong> ~1 million nephrons per kidney filter 180 L/day of plasma (GFR ≈ 125 mL/min) via glomerulus → proximal tubule → Loop of Henle → collecting duct, regulating BP (RAAS) &amp; pH." },
+      fb_pelvis: { side: "left", x: 0.55, y: 0.49, title: "Pelvic Girdle & Iliac Bifurcation", latin: "Pelvis ossea & Arteria iliaca", note: "<strong>Pelvic Girdle &amp; Common Iliac Vessels:</strong> Abdominal aorta bifurcates at <strong>L4 vertebra</strong> into Common Iliac → Internal Iliac (pelvic organs) and External Iliac (crosses inguinal ligament to become the Femoral Artery)." },
+      fb_quads: { side: "left", x: 0.56, y: 0.65, title: "Quadriceps Femoris & Femur Shaft", latin: "M. quadriceps femoris & Os femoris", note: "<strong>Anterior Thigh &amp; Longest Bone (Femur):</strong> Four heads (Rectus femoris, Vastus lateralis, Vastus medialis, Vastus intermedius) converge on patellar tendon to extend the knee. <em>Innervation:</em> Femoral Nerve (L2–L4)." },
+
+      fb_brachial: { side: "right", x: 0.66, y: 0.23, title: "Brachial Plexus, Deltoid & Biceps", latin: "Plexus brachialis (C5–T1) & Humerus", note: "<strong>Upper Limb Neuromuscular System:</strong> Brachial plexus (Roots → Trunks → Divisions → Cords → Branches: <em>Musculocutaneous, Axillary, Radial, Median, Ulnar</em>) controls shoulder abduction (Deltoid), elbow flexion (Biceps) &amp; fine hand grip." },
+      fb_stomach: { side: "right", x: 0.54, y: 0.36, title: "Stomach, Pancreas & GI Tract", latin: "Gaster, Pancreas & Intestinum", note: "<strong>Digestive Tract (Foregut → Midgut → Hindgut):</strong> Stomach parietal cells secrete HCl &amp; intrinsic factor; Pancreas releases amylase/lipase/trypsin + endocrine insulin/glucagon; Small intestine (duodenum, jejunum, ileum) absorbs nutrients via villi." },
+      fb_spine: { side: "right", x: 0.50, y: 0.42, title: "Vertebral Column & Spinal Cord", latin: "Columna vertebralis (33 Vertebrae)", note: "<strong>Axial Skeleton &amp; Spinal Cord:</strong> 7 Cervical, 12 Thoracic, 5 Lumbar, 5 fused Sacral &amp; 4 Coccygeal vertebrae. Adult spinal cord terminates as <em>conus medullaris</em> at L1/L2, continuing below as the <em>cauda equina</em> (safe lumbar puncture at L3/L4)." },
+      fb_forearm: { side: "right", x: 0.72, y: 0.44, title: "Radius, Ulna & Radial Pulse", latin: "Arteria radialis & Antebrachium", note: "<strong>Forearm &amp; Wrist Anatomy:</strong> Brachial artery bifurcates in cubital fossa into Radial (lateral, palpated lateral to Flexor Carpi Radialis tendon at wrist) and Ulnar arteries forming superficial &amp; deep palmar arches." },
+      fb_sciatic: { side: "right", x: 0.57, y: 0.58, title: "Femoral Artery & Sciatic Nerve", latin: "Arteria femoralis & Nervus ischiadicus", note: "<strong>Lower Limb Neurovascular Bundle:</strong> Femoral Triangle (<em>NAVEL</em> lateral-to-medial: Nerve, Artery, Vein, Empty space, Lymphatics). Posteriorly runs the <strong>Sciatic Nerve (L4–S3)</strong>—largest nerve in the human body—splitting into Tibial &amp; Common Fibular nerves." },
+      fb_tibia: { side: "right", x: 0.56, y: 0.81, title: "Tibia, Fibula & Gastrocnemius", latin: "Crus, M. gastrocnemius & Tibia", note: "<strong>Lower Leg Compartments:</strong> Posterior calf (Gastrocnemius &amp; Soleus → Achilles calcaneal tendon for plantarflexion, Tibial nerve); Anterior shin (Tibialis anterior for dorsiflexion; Deep fibular nerve—injury causes <em>foot drop</em>)." },
+      fb_foot: { side: "right", x: 0.57, y: 0.94, title: "Tarsals & Dorsalis Pedis Pulse", latin: "Pes & Arteria dorsalis pedis", note: "<strong>Ankle &amp; Foot Architecture:</strong> 7 Tarsals (Talus, Calcaneus, Navicular, Cuboid, 3 Cuneiforms), 5 Metatarsals &amp; 14 Phalanges. Anterior tibial artery continues onto dorsum of foot as <em>Dorsalis Pedis</em> (peripheral vascular exam pulse!)." }
+    }
   },
-  orbicularis_oculi: {
-    x: 0.55, y: 0.34, side: "left",
-    note: "<strong>Orbital Part of Orbicularis Oculi:</strong> Closes eyelids forcefully (protective blink reflex; afferent CN V₁, efferent CN VII). <em>Palpebral part</em> performs gentle blinking; paralysis in Bell’s Palsy causes lagophthalmos."
+  thorax_abdomen: {
+    defaultPart: "ta_lv",
+    parts: {
+      ta_ra: { side: "left", x: 0.44, y: 0.30, title: "Right Atrium & SA Pacemaker Node", latin: "Atrium dextrum & Nodus sinuatrialis", note: "<strong>Right Atrium &amp; Conduction System:</strong> Receives systemic venous blood via SVC, IVC &amp; Coronary Sinus. SA Node at crista terminalis fires at 60–100 bpm → AV Node → Bundle of His → Purkinje fibers." },
+      ta_lungs: { side: "left", x: 0.62, y: 0.25, title: "Pulmonary Alveoli & Pleural Cavity", latin: "Cavitas pleuralis & Pulmo sinister", note: "<strong>Thoracic Pleura &amp; Lungs:</strong> Right lung has 3 lobes (horizontal &amp; oblique fissures); Left lung has 2 lobes + cardiac notch &amp; lingula. Type II pneumocytes secrete surfactant reducing alveolar surface tension." },
+      ta_diaphragm: { side: "left", x: 0.52, y: 0.45, title: "Thoracic Diaphragm & Hiatuses", latin: "Diaphragma (T8 · T10 · T12)", note: "<strong>Diaphragmatic Apertures Viva Mnemonic:</strong> <em>I Ate Ten Eggs At Twelve</em> — Caval opening (IVC) at <strong>T8</strong>, Esophageal hiatus (+ Vagus trunks) at <strong>T10</strong>, Aortic hiatus (+ Thoracic duct) at <strong>T12</strong>!" },
+      ta_liver: { side: "left", x: 0.42, y: 0.55, title: "Liver Lobes & Hepatic Venous Drainage", latin: "Hepar & Venae hepaticae", note: "<strong>Couinaud 8 Functional Liver Segments:</strong> Portal triad (Portal vein, Hepatic artery, Bile duct) enters porta hepatis; 3 main Hepatic Veins drain processed blood straight into the Inferior Vena Cava below the diaphragm." },
+      ta_kidney_r: { side: "left", x: 0.43, y: 0.72, title: "Renal Cortex, Medulla & Nephrons", latin: "Cortex renalis & Pyramides renales", note: "<strong>Internal Kidney Architecture:</strong> Renal pyramids drain urine via minor → major calyces → renal pelvis → ureter. Right kidney sits slightly lower than left due to the large right lobe of the liver." },
+      ta_aorta: { side: "right", x: 0.50, y: 0.17, title: "Aortic Arch & 3 Great Vessels", latin: "Arcus aortae", note: "<strong>Aortic Arch Branches (Right-to-Left):</strong> 1. Brachiocephalic Trunk (splits into Right Common Carotid &amp; Right Subclavian), 2. Left Common Carotid Artery, 3. Left Subclavian Artery." },
+      ta_lv: { side: "right", x: 0.54, y: 0.34, title: "Left Ventricle & Coronary Arteries", latin: "Ventriculus sinister & Aa. coronariae", note: "<strong>Left Ventricle (3× Thicker Myocardium than RV):</strong> Generates 120 mmHg systolic pressure. Right &amp; Left Coronary Arteries arise from aortic sinuses just above the aortic semilunar valve and fill primarily during <em>diastole</em>!" },
+      ta_stomach: { side: "right", x: 0.58, y: 0.56, title: "Stomach Curvatures & Celiac Trunk", latin: "Gaster & Truncus coeliacus (T12)", note: "<strong>Foregut Arterial Supply:</strong> Celiac Trunk at T12 trifurcates into <em>Left Gastric</em>, <em>Splenic</em>, and <em>Common Hepatic</em> arteries supplying stomach, spleen, liver &amp; proximal duodenum." },
+      ta_pancreas: { side: "right", x: 0.53, y: 0.66, title: "Pancreas, Spleen & SMA (L1)", latin: "Pancreas, Splen & A. mesenterica sup.", note: "<strong>Pancreatic Exocrine &amp; Endocrine Roles:</strong> Main pancreatic duct (of Wirsung) joins common bile duct at Hepatopancreatic Ampulla (of Vater) opening into major duodenal papilla." },
+      ta_intestine: { side: "right", x: 0.52, y: 0.82, title: "Small & Large Intestine Mesentery", latin: "Jejunum, Ileum & Colon", note: "<strong>Midgut (SMA, L1) &amp; Hindgut (IMA, L3):</strong> Marginal artery of Drummond forms continuous collateral arcade along the colon; watershed zone at splenic flexure is vulnerable in ischemic colitis." }
+    }
   },
-  nasalis: {
-    x: 0.48, y: 0.43, side: "left",
-    note: "<strong>Transverse Part of Nasalis (Compressor naris):</strong> Compresses nasal aperture at bridge; alar part dilates nostrils during deep inspiration. <em>Innervation:</em> Buccal branches of CN VII."
-  },
-  levator_labii: {
-    x: 0.54, y: 0.49, side: "left",
-    note: "<strong>Levator Labii Superioris:</strong> Arises from infraorbital margin of maxilla; elevates &amp; everts upper lip. Overlies the infraorbital foramen transmitting CN V₂!"
-  },
-  orbicularis_oris: {
-    x: 0.49, y: 0.58, side: "left",
-    note: "<strong>Labial Part of Orbicularis Oris:</strong> Sphincter muscle encircling oral fissure—purses &amp; approximates lips for articulation. <em>Innervation:</em> Buccal &amp; marginal mandibular branches of CN VII."
-  },
-  ext_carotid: {
-    x: 0.62, y: 0.70, side: "left",
-    note: "<strong>External Carotid Artery (Arteria carotis externa):</strong> Bifurcates from Common Carotid at upper border of thyroid cartilage (C3/C4). Mnemonic for 8 branches: <em>Some Anatomists Like Freaking Out Poor Medical Students</em>!"
-  },
-  sup_thyroid: {
-    x: 0.57, y: 0.79, side: "left",
-    note: "<strong>Superior Thyroid Artery:</strong> First anterior branch of External Carotid Artery; descends alongside External Laryngeal Nerve (watch closely during thyroidectomy Viva!)."
-  },
-  temp_frontal: {
-    x: 0.64, y: 0.17, side: "right",
-    note: "<strong>Frontal Branch of Superficial Temporal Artery:</strong> Tortuous anterior terminal branch over temple—classic biopsy site when evaluating Giant Cell (Temporal) Arteritis!"
-  },
-  temp_parietal: {
-    x: 0.72, y: 0.25, side: "right",
-    note: "<strong>Parietal Branch of Superficial Temporal Artery:</strong> Ascends over temporoparietal fascia supplying lateral scalp; anastomoses freely across midline."
-  },
-  sup_temporal: {
-    x: 0.69, y: 0.39, side: "right",
-    note: "<strong>Superficial Temporal Artery:</strong> Terminal branch of External Carotid emerging superior to parotid gland anterior to tragus (palpable pre-auricular pulse!) alongside Auriculotemporal Nerve."
-  },
-  trans_facial: {
-    x: 0.64, y: 0.48, side: "right",
-    note: "<strong>Transverse Facial Artery:</strong> Branches within parotid substance, courses horizontally across masseter between zygomatic arch and parotid (Stensen’s) duct."
-  },
-  facial_artery: {
-    x: 0.58, y: 0.62, side: "right",
-    note: "<strong>Facial Artery (Arteria facialis):</strong> Hooks around inferior border of mandible just anterior to Masseter insertion (anesthetist’s facial pulse point!) and ascends tortuously to medial canthus as Angular Artery."
-  },
-  int_jugular: {
-    x: 0.65, y: 0.77, side: "right",
-    note: "<strong>Internal Jugular Vein (Vena jugularis interna):</strong> Collects blood from brain (sigmoid sinus), face &amp; neck inside Carotid Sheath lateral to Common/Internal Carotid Artery and Vagus Nerve (CN X)."
-  },
-  scm_muscle: {
-    x: 0.71, y: 0.87, side: "right",
-    note: "<strong>Sternocleidomastoid Muscle (SCM):</strong> Divides neck into Anterior &amp; Posterior Triangles. Unilateral contraction tilts head to same side &amp; rotates chin to opposite side. <em>Innervation:</em> Spinal Accessory Nerve (CN XI)."
+  head_neck: {
+    defaultPart: "occipitofrontalis",
+    parts: {
+      occipitofrontalis: { side: "left", x: 0.56, y: 0.19, title: "Frontal Belly of Occipitofrontalis", latin: "Venter frontalis m. occipitofrontalis", note: "<strong>Occipitofrontalis:</strong> Elevates eyebrows &amp; wrinkles forehead skin. <em>Innervation:</em> Temporal branch of Facial Nerve (CN VII)." },
+      orbicularis_oculi: { side: "left", x: 0.55, y: 0.34, title: "Orbicularis Oculi & Corneal Reflex", latin: "Musculus orbicularis oculi", note: "<strong>Orbicularis Oculi:</strong> Closes eyelids (afferent CN V₁, efferent CN VII); paralysis in Bell’s Palsy causes inability to close ipsilateral eye." },
+      levator_labii: { side: "left", x: 0.54, y: 0.49, title: "Levator Labii & Zygomaticus Major", latin: "Mm. expressionis faciei", note: "<strong>Mid-Facial Muscles:</strong> Elevate upper lip and draw oral commissure superolaterally in smiling; supplied by Zygomatic &amp; Buccal branches of CN VII." },
+      ext_carotid: { side: "left", x: 0.62, y: 0.70, title: "External Carotid Artery (8 Branches)", latin: "Arteria carotis externa", note: "<strong>External Carotid Artery:</strong> Bifurcates at C3/C4 upper thyroid cartilage border. Mnemonic: <em>Some Anatomists Like Freaking Out Poor Medical Students</em>." },
+      temp_frontal: { side: "right", x: 0.64, y: 0.17, title: "Superficial Temporal Artery", latin: "Arteria temporalis superficialis", note: "<strong>Superficial Temporal Artery:</strong> Terminal branch of External Carotid palpable anterior to ear tragus alongside Auriculotemporal Nerve." },
+      facial_artery: { side: "right", x: 0.58, y: 0.62, title: "Facial Artery & Cranial Nerve VII", latin: "Arteria facialis & Nervus facialis", note: "<strong>Facial Artery &amp; CN VII:</strong> Facial artery hooks mandible anterior to masseter; CN VII divides inside parotid gland into 5 motor branches (<em>To Zanzibar By Motor Car</em>)." },
+      int_jugular: { side: "right", x: 0.66, y: 0.78, title: "Internal Jugular Vein & SCM Muscle", latin: "Vena jugularis interna & M. SCM", note: "<strong>Carotid Sheath &amp; Neck Triangles:</strong> Internal Jugular Vein runs lateral to Carotid Artery with Vagus Nerve (CN X) posteriorly, deep to Sternocleidomastoid (CN XI)." }
+    }
   }
 };
 
 const anatomyState = {
-  splitPct: 0.52,
+  region: "fullbody",
+  splitPct: 0.55,
   yawDeg: 0,
-  selectedPart: "occipitofrontalis",
-  layers: { muscular: true, arterial: true, venous: true, nervous: true, skeletal: true },
+  selectedPart: "fb_heart",
+  layers: { organs: true, muscular: true, skeletal: true, arterial: true, venous: true, nervous: true },
   pulseT: 0
 };
+
+function setAnatomyRegion(regionKey, btnEl) {
+  if (!ANATOMY_REGIONS[regionKey]) return;
+  anatomyState.region = regionKey;
+  anatomyState.selectedPart = ANATOMY_REGIONS[regionKey].defaultPart;
+  if (btnEl) {
+    document.querySelectorAll(".anat-reg-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+  }
+  renderAnatomyCallouts();
+}
+
+function renderAnatomyCallouts() {
+  const reg = ANATOMY_REGIONS[anatomyState.region];
+  const leftCol = document.getElementById("anatLeftCallouts");
+  const rightCol = document.getElementById("anatRightCallouts");
+  if (!leftCol || !rightCol || !reg) return;
+
+  const entries = Object.entries(reg.parts);
+  leftCol.innerHTML = entries.filter(([, v]) => v.side === "left").map(([k, v]) => `
+    <button class="anat-label-card ${k === anatomyState.selectedPart ? 'active' : ''}" data-part="${k}" onclick="inspectAnatomyPart('${k}', this)">
+      <strong>${v.title}</strong>
+      <em>(${v.latin})</em>
+    </button>
+  `).join("");
+
+  rightCol.innerHTML = entries.filter(([, v]) => v.side === "right").map(([k, v]) => `
+    <button class="anat-label-card ${k === anatomyState.selectedPart ? 'active' : ''}" data-part="${k}" onclick="inspectAnatomyPart('${k}', this)">
+      <strong>${v.title}</strong>
+      <em>(${v.latin})</em>
+    </button>
+  `).join("");
+
+  const activeInfo = reg.parts[anatomyState.selectedPart];
+  if (activeInfo) {
+    document.getElementById("aciContent").innerHTML = activeInfo.note;
+  }
+}
 
 function toggleAnatomyLayer(layerName, btnEl) {
   anatomyState.layers[layerName] = !anatomyState.layers[layerName];
@@ -480,42 +484,88 @@ function updateAnatomyYaw(val) {
 }
 
 function inspectAnatomyPart(partKey, cardBtn) {
+  const reg = ANATOMY_REGIONS[anatomyState.region];
+  if (!reg?.parts[partKey]) return;
   anatomyState.selectedPart = partKey;
   document.querySelectorAll(".anat-label-card").forEach(c => c.classList.remove("active"));
   cardBtn?.classList.add("active");
-  const info = ANATOMY_PARTS[partKey];
-  if (info) {
-    document.getElementById("aciContent").innerHTML = info.note;
+  document.getElementById("aciContent").innerHTML = reg.parts[partKey].note;
+}
+
+function handleAnatomyAskSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById("anatAskInput");
+  const q = (inp?.value || "").trim();
+  if (!q) return;
+  inp.value = "";
+  const low = q.toLowerCase();
+
+  // Auto-switch region & highlight matching organ if mentioned!
+  if (low.includes("head") || low.includes("face") || low.includes("cranial") || low.includes("carotid")) {
+    setAnatomyRegion("head_neck", document.querySelectorAll(".anat-reg-btn")[2]);
+  } else if (low.includes("chamber") || low.includes("ventricle") || low.includes("diaphragm") || low.includes("pancreas")) {
+    setAnatomyRegion("thorax_abdomen", document.querySelectorAll(".anat-reg-btn")[1]);
+  } else if (low.includes("femur") || low.includes("sciatic") || low.includes("leg") || low.includes("arm") || low.includes("full") || low.includes("foot") || low.includes("spine")) {
+    setAnatomyRegion("fullbody", document.querySelectorAll(".anat-reg-btn")[0]);
   }
+
+  document.getElementById("aciContent").innerHTML = generateFullBodyAnatomyExplanation(q);
+}
+
+function generateFullBodyAnatomyExplanation(q) {
+  const low = q.toLowerCase();
+  if (low.includes("heart") || low.includes("cardiac") || low.includes("chamber") || low.includes("aorta") || low.includes("circulation")) {
+    return `<strong>Lumi · Cardiovascular &amp; Heart Guide:</strong> Blood flows <code>SVC/IVC → Right Atrium → Tricuspid → Right Ventricle → Pulmonary Arteries → Lungs (O₂ uptake) → Pulmonary Veins → Left Atrium → Mitral (Bicuspid) → Left Ventricle → Aorta</code>. Heart sounds: <strong>S1 ("lub")</strong> = mitral/tricuspid closure; <strong>S2 ("dub")</strong> = aortic/pulmonic closure. Coronary arteries fill during <em>ventricular diastole</em>!`;
+  }
+  if (low.includes("lung") || low.includes("respir") || low.includes("alveol") || low.includes("diaphragm") || low.includes("breath")) {
+    return `<strong>Lumi · Respiratory System Guide:</strong> Right lung has <strong>3 lobes</strong> (10 bronchopulmonary segments, wider/more vertical main bronchus); Left lung has <strong>2 lobes</strong> + cardiac notch. Diaphragm (innervated by <strong>Phrenic nerve C3, C4, C5</strong> — <em>"C3, 4, 5 keeps the diaphragm alive!"</em>) accounts for 75% of tidal volume.`;
+  }
+  if (low.includes("liver") || low.includes("stomach") || low.includes("digest") || low.includes("pancreas") || low.includes("gut") || low.includes("intestin")) {
+    return `<strong>Lumi · Digestive &amp; Hepatobiliary Guide:</strong> Foregut (Celiac trunk, T12: Stomach, Liver, Gallbladder, Pancreas, Spleen) → Midgut (SMA, L1: Distal duodenum to proximal 2/3 transverse colon) → Hindgut (IMA, L3: Distal colon to upper rectum). The Liver receives 75% venous portal blood (nutrients from gut) + 25% hepatic arterial blood!`;
+  }
+  if (low.includes("kidney") || low.includes("renal") || low.includes("nephron") || low.includes("urin")) {
+    return `<strong>Lumi · Renal &amp; Urinary System Guide:</strong> Kidneys sit retroperitoneally at <strong>T12–L3</strong>. Each nephron comprises Bowman’s capsule + Glomerulus → PCT (65% Na⁺/water/glucose reabsorption) → Loop of Henle (countercurrent multiplier) → DCT → Collecting Duct (ADH aquaporin control).`;
+  }
+  if (low.includes("bone") || low.includes("skelet") || low.includes("femur") || low.includes("spine") || low.includes("vertebra") || low.includes("rib") || low.includes("pelvis")) {
+    return `<strong>Lumi · 206-Bone Skeletal System Guide:</strong> <strong>Axial Skeleton (80 bones):</strong> Skull (22), Hyoid (1), Auditory ossicles (6), Vertebral column (26 adult / 33 segments), Sternum &amp; 24 Ribs. <strong>Appendicular Skeleton (126 bones):</strong> Upper limbs &amp; pectoral girdle (64), Lower limbs &amp; pelvic girdle (62, led by the Femur—longest &amp; strongest bone).`;
+  }
+  if (low.includes("nerve") || low.includes("brain") || low.includes("sciatic") || low.includes("brachial") || low.includes("spinal") || low.includes("cns")) {
+    return `<strong>Lumi · Complete Nervous System Guide:</strong> <strong>CNS:</strong> Brain (Cerebrum, Cerebellum, Brainstem) + Spinal Cord (ends at L1/L2). <strong>PNS:</strong> 12 pairs of Cranial Nerves + 31 pairs of Spinal Nerves forming major limb plexuses—<strong>Brachial Plexus (C5–T1)</strong> for upper limb and <strong>Lumbosacral Plexus (L1–S4, including the Sciatic Nerve L4–S3)</strong> for lower limb.`;
+  }
+  if (low.includes("muscle") || low.includes("limb") || low.includes("arm") || low.includes("leg") || low.includes("biceps") || low.includes("quad")) {
+    return `<strong>Lumi · Full-Body Muscular System (~600+ Muscles):</strong> <strong>Upper Limb:</strong> Rotator cuff (<em>SITS</em>), Deltoid (axillary n.), Biceps/Brachialis (musculocutaneous n.), Triceps (radial n.). <strong>Trunk:</strong> Pectoralis major, Latissimus dorsi, Diaphragm, Rectus abdominis. <strong>Lower Limb:</strong> Gluteus maximus, Quadriceps (femoral n.), Hamstrings &amp; Gastrocnemius-Soleus (sciatic/tibial n.).`;
+  }
+  return `<strong>Lumi · Complete Human Body Overview (11 Organ Systems):</strong> The human body integrates <strong>Nervous</strong> (Brain/Spinal/Plexuses), <strong>Cardiovascular</strong> (4-chambered Heart + 100,000 km vessels), <strong>Respiratory</strong> (Lungs/Diaphragm), <strong>Digestive/Hepatic</strong> (GI tract, Liver, Pancreas), <strong>Renal</strong> (Kidneys), <strong>Musculoskeletal</strong> (206 bones + 600+ muscles), <strong>Endocrine</strong>, <strong>Lymphatic/Immune</strong>, and <strong>Integumentary</strong> systems. Click any region tab above to dissect live!`;
 }
 
 function openZAnatomyModal() {
   const modal = document.getElementById("resourceViewerModal");
-  document.getElementById("resModalCategory").textContent = "OPEN-SOURCE 3D MEDICAL ATLAS · Z-ANATOMY INTEGRATION";
-  document.getElementById("resModalTitle").textContent = "Complete Human Body Systems & Z-Anatomy WebGL Portal";
+  document.getElementById("resModalCategory").textContent = "COMPLETE HUMAN BODY 3D ATLAS · Z-ANATOMY";
+  document.getElementById("resModalTitle").textContent = "11 Human Organ Systems & Full-Body Z-Anatomy 3D Reference";
   document.getElementById("resModalBody").innerHTML = `
     <div class="rubric-box">
       <p style="font-size:0.9rem;line-height:1.6;">
-        <strong>Z-Anatomy</strong> provides CC-BY-SA open-source 3D human body meshes covering <strong>2,400+ osteological, muscular, cardiovascular, visceral, and neuro-anatomical structures</strong>. Use our built-in Cranio-Cervical Dissector for zero-wait exam Viva prep, or open the full-body WebGL workspace below:
+        Explore all <strong>11 human organ systems from head to toe</strong> right inside our interactive multi-region dissector, or open the full CC-BY-SA <strong>Z-Anatomy 3D WebGL</strong> human body mesh atlas:
       </p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;">
         <div style="background:#FAF9F5;padding:12px;border-radius:12px;font-size:0.8rem;line-height:1.5;">
-          <strong>Cranial Nerves High-Yield (CN I – XII):</strong><br/>
-          • <strong>CN V (Trigeminal):</strong> V₁ Ophthalmic, V₂ Maxillary, V₃ Mandibular (mastication)<br/>
-          • <strong>CN VII (Facial):</strong> <em>To Zanzibar By Motor Car</em> (Temporal, Zygomatic, Buccal, Mandibular, Cervical)<br/>
-          • <strong>CN X (Vagus):</strong> Carotid sheath parasympathetic + recurrent laryngeal
+          <strong>Thorax, Abdomen &amp; Vital Organs:</strong><br/>
+          • <strong>Heart &amp; Great Vessels:</strong> 4 chambers, Coronary sinuses, Aortic Arch (T4)<br/>
+          • <strong>Lungs &amp; Diaphragm:</strong> T8 (IVC), T10 (Esophagus), T12 (Aorta)<br/>
+          • <strong>Abdominal Viscera:</strong> Liver (8 segments), Stomach, Pancreas, Spleen &amp; Kidneys (T12–L3)
         </div>
         <div style="background:#FAF9F5;padding:12px;border-radius:12px;font-size:0.8rem;line-height:1.5;">
-          <strong>External Carotid 8 Branches:</strong><br/>
-          1. Superior Thyroid · 2. Ascending Pharyngeal · 3. Lingual · 4. Facial · 5. Occipital · 6. Posterior Auricular · 7. Maxillary · 8. Superficial Temporal
+          <strong>206-Bone Skeleton, Limbs &amp; Nerve Plexuses:</strong><br/>
+          • <strong>Upper Limb:</strong> Brachial Plexus (C5–T1) → Musculocutaneous, Axillary, Radial, Median, Ulnar<br/>
+          • <strong>Lower Limb:</strong> Femoral Triangle (<em>NAVEL</em>) + Sciatic Nerve (L4–S3) → Tibial &amp; Common Fibular
         </div>
       </div>
-      <div style="display:flex;gap:10px;margin-top:10px;">
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
         <a class="figma-dl-btn primary" href="https://www.z-anatomy.com/" target="_blank" rel="noopener noreferrer">
-          Open Official Z-Anatomy 3D WebGL Atlas (z-anatomy.com) ↗
+          Open Full-Body Z-Anatomy 3D WebGL (z-anatomy.com) ↗
         </a>
         <button class="figma-dl-btn" onclick="closeResourceModal(); loadStudyPassage('anatomy'); scrollToSection('section-ai-orb');">
-          Inspect Anatomy Notes in Lumi Liquid-Glass Lens →
+          Inspect Human Organ Systems in Lumi Notes Lens →
         </button>
       </div>
     </div>
@@ -524,17 +574,18 @@ function openZAnatomyModal() {
 }
 
 function initAnatomyStudio() {
+  renderAnatomyCallouts();
   const canvas = document.getElementById("anatomyDissectionCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
 
-  // Click directly on anatomical landmarks on the canvas!
   canvas.addEventListener("click", (e) => {
     const r = canvas.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width;
     const ny = (e.clientY - r.top) / r.height;
+    const parts = ANATOMY_REGIONS[anatomyState.region]?.parts || {};
     let bestKey = null, bestDist = 99;
-    for (const [k, pt] of Object.entries(ANATOMY_PARTS)) {
+    for (const [k, pt] of Object.entries(parts)) {
       const d = Math.hypot(nx - pt.x, ny - pt.y);
       if (d < bestDist) { bestDist = d; bestKey = k; }
     }
@@ -544,312 +595,353 @@ function initAnatomyStudio() {
     }
   });
 
-  function drawMuscleBundle(pts, baseCol, fiberCol, fiberCount = 14) {
-    ctx.save();
+  // Helper: standing full human body silhouette path (Head -> Neck -> Arms -> Torso -> Legs -> Feet)
+  function buildFullBodyPath(w, h, cx) {
     ctx.beginPath();
-    pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+    // Head & Neck
+    ctx.arc(cx, h * 0.085, 29, Math.PI * 0.72, Math.PI * 0.28, false);
+    ctx.lineTo(cx + 14, h * 0.155);
+    // Right Shoulder & Arm down to Hand
+    ctx.lineTo(cx + 66, h * 0.185);
+    ctx.lineTo(cx + 118, h * 0.36);
+    ctx.lineTo(cx + 136, h * 0.52);
+    ctx.lineTo(cx + 116, h * 0.53);
+    ctx.lineTo(cx + 96, h * 0.38);
+    ctx.lineTo(cx + 58, h * 0.255);
+    // Right Torso, Waist, Hip, Thigh, Calf & Foot
+    ctx.lineTo(cx + 50, h * 0.43);
+    ctx.lineTo(cx + 58, h * 0.52);
+    ctx.lineTo(cx + 48, h * 0.73);
+    ctx.lineTo(cx + 42, h * 0.91);
+    ctx.lineTo(cx + 56, h * 0.965);
+    ctx.lineTo(cx + 18, h * 0.965);
+    ctx.lineTo(cx + 18, h * 0.74);
+    ctx.lineTo(cx + 6, h * 0.55);
+    // Midline groin -> Left Thigh, Calf & Foot
+    ctx.lineTo(cx - 6, h * 0.55);
+    ctx.lineTo(cx - 18, h * 0.74);
+    ctx.lineTo(cx - 18, h * 0.965);
+    ctx.lineTo(cx - 56, h * 0.965);
+    ctx.lineTo(cx - 42, h * 0.91);
+    ctx.lineTo(cx - 48, h * 0.73);
+    ctx.lineTo(cx - 58, h * 0.52);
+    ctx.lineTo(cx - 50, h * 0.43);
+    // Left Axilla, Forearm, Arm & Shoulder
+    ctx.lineTo(cx - 58, h * 0.255);
+    ctx.lineTo(cx - 96, h * 0.38);
+    ctx.lineTo(cx - 116, h * 0.53);
+    ctx.lineTo(cx - 136, h * 0.52);
+    ctx.lineTo(cx - 118, h * 0.36);
+    ctx.lineTo(cx - 66, h * 0.185);
+    ctx.lineTo(cx - 14, h * 0.155);
     ctx.closePath();
-    ctx.fillStyle = baseCol;
-    ctx.fill();
-    ctx.clip();
-
-    // Striated anatomical myofibrils
-    let minX = 999, maxX = -999, minY = 999, maxY = -999;
-    pts.forEach(p => { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
-    ctx.strokeStyle = fiberCol;
-    ctx.lineWidth = 1.1;
-    for (let i = 0; i <= fiberCount; i++) {
-      const t = i / fiberCount;
-      const fx = minX + (maxX - minX) * t;
-      ctx.beginPath();
-      ctx.moveTo(fx - 8, minY);
-      ctx.quadraticCurveTo(fx + 6, (minY + maxY) * 0.5, fx - 4, maxY);
-      ctx.stroke();
-    }
-    ctx.restore();
   }
 
-  function buildHeadSilhouettePath(w, h, yawShift) {
-    const cx = w * 0.48 + yawShift;
-    ctx.beginPath();
-    ctx.moveTo(cx, h * 0.055);
-    // Right cranial vault -> temple -> cheek -> jaw -> neck -> shoulder
-    ctx.bezierCurveTo(cx + 120, h * 0.055, cx + 148, h * 0.20, cx + 138, h * 0.35);
-    ctx.bezierCurveTo(cx + 154, h * 0.37, cx + 152, h * 0.46, cx + 134, h * 0.47); // Right Ear
-    ctx.bezierCurveTo(cx + 126, h * 0.58, cx + 104, h * 0.65, cx + 78, h * 0.67);  // Jaw angle
-    ctx.bezierCurveTo(cx + 84, h * 0.79, cx + 128, h * 0.89, cx + 185, h * 0.96);  // Neck & Trap/Clavicle
-    ctx.lineTo(cx - 175, h * 0.96);
-    // Left shoulder -> neck -> jaw -> ear -> cranium
-    ctx.bezierCurveTo(cx - 118, h * 0.89, cx - 78, h * 0.79, cx - 74, h * 0.67);
-    ctx.bezierCurveTo(cx - 98, h * 0.65, cx - 120, h * 0.58, cx - 128, h * 0.47);
-    ctx.bezierCurveTo(cx - 144, h * 0.46, cx - 144, h * 0.37, cx - 130, h * 0.35);
-    ctx.bezierCurveTo(cx - 140, h * 0.20, cx - 114, h * 0.055, cx, h * 0.055);
-    ctx.closePath();
-  }
-
-  function renderAnatomy() {
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    const yawShift = anatomyState.yawDeg * 0.85;
-    const cx = w * 0.48 + yawShift;
-    const splitX = w * (1 - anatomyState.splitPct);
-
-    // ----------------------------------------------------------------------
-    // LAYER A: LEFT SIDE — REALISTIC SHADED INTACT SKIN & FACIAL SURFACE
-    // ----------------------------------------------------------------------
+  function renderFullBodyScene(w, h, cx, splitX, beat) {
+    // A. Left of Sagittal Split: Intact Shaded Human Body Skin Surface
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, splitX, h);
-    ctx.clip();
-
-    buildHeadSilhouettePath(w, h, yawShift);
-    const skinGrad = ctx.createRadialGradient(cx - 35, h * 0.36, 18, cx, h * 0.48, 240);
-    skinGrad.addColorStop(0, "#B88467");
-    skinGrad.addColorStop(0.55, "#8E5E45");
-    skinGrad.addColorStop(1, "#543525");
-    ctx.fillStyle = skinGrad;
+    ctx.beginPath(); ctx.rect(0, 0, splitX, h); ctx.clip();
+    buildFullBodyPath(w, h, cx);
+    const skinG = ctx.createLinearGradient(cx - 120, 0, cx + 120, h);
+    skinG.addColorStop(0, "#C08C6E");
+    skinG.addColorStop(0.5, "#9A684D");
+    skinG.addColorStop(1, "#6C4531");
+    ctx.fillStyle = skinG;
     ctx.fill();
-
-    // Left Eyebrow, Realistic Eye, Nose Shadow & Lips on Intact Skin Half
-    ctx.fillStyle = "#2E1D15";
+    // Surface anatomical contour lines (clavicle, pec, linea alba, patella)
+    ctx.strokeStyle = "rgba(45, 24, 15, 0.32)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.ellipse(cx - 52, h * 0.305, 30, 5, -0.08, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Sclera + Iris + Pupil + Specular Catchlight
-    ctx.fillStyle = "#F1ECE6";
-    ctx.beginPath(); ctx.ellipse(cx - 50, h * 0.345, 20, 9.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#4B2E1E";
-    ctx.beginPath(); ctx.arc(cx - 48, h * 0.345, 7.8, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#111";
-    ctx.beginPath(); ctx.arc(cx - 48, h * 0.345, 3.6, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FFF";
-    ctx.beginPath(); ctx.arc(cx - 50, h * 0.340, 1.8, 0, Math.PI * 2); ctx.fill();
-
-    // Soft Nose Bridge & Natural Lips
-    ctx.fillStyle = "rgba(62, 34, 22, 0.36)";
-    ctx.beginPath();
-    ctx.moveTo(cx - 4, h * 0.33); ctx.lineTo(cx - 22, h * 0.47); ctx.lineTo(cx, h * 0.485);
-    ctx.fill();
-
-    ctx.fillStyle = "#7D493D";
-    ctx.beginPath(); ctx.ellipse(cx - 2, h * 0.568, 34, 11, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#4A2720"; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(cx - 35, h * 0.568); ctx.lineTo(cx + 32, h * 0.568); ctx.stroke();
+    ctx.moveTo(cx, h * 0.18); ctx.lineTo(cx, h * 0.48);
+    ctx.moveTo(cx - 48, h * 0.27); ctx.quadraticCurveTo(cx - 22, h * 0.29, cx - 3, h * 0.27);
+    ctx.stroke();
     ctx.restore();
 
-    // ----------------------------------------------------------------------
-    // LAYER B: RIGHT SIDE — HIGH-DETAIL MULTI-SYSTEM ANATOMICAL DISSECTION!
-    // ----------------------------------------------------------------------
+    // B. Right of Sagittal Split: Complete Head-to-Toe Multi-System Dissection!
     ctx.save();
-    ctx.beginPath();
-    ctx.rect(splitX, 0, w - splitX, h);
-    ctx.clip();
-
-    // Base Deep Subcutaneous / Fascia Silhouette
-    buildHeadSilhouettePath(w, h, yawShift);
-    ctx.fillStyle = "#5B3429";
+    ctx.beginPath(); ctx.rect(splitX, 0, w - splitX, h); ctx.clip();
+    buildFullBodyPath(w, h, cx);
+    ctx.fillStyle = "#3E221D";
     ctx.fill();
 
-    // 1. SKELETAL CRANIUM, ZYGOMA, MANDIBLE & GALEA APONEUROTICA
-    if (anatomyState.layers.skeletal) {
-      const boneGrad = ctx.createRadialGradient(cx + 55, h * 0.22, 12, cx + 45, h * 0.38, 175);
-      boneGrad.addColorStop(0, "#F5EFE0");
-      boneGrad.addColorStop(0.7, "#D6C8AE");
-      boneGrad.addColorStop(1, "#9E8E73");
-
-      // Parietal/Temporal Cranial Vault & Epicranial Aponeurosis
-      ctx.fillStyle = boneGrad;
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, h * 0.065);
-      ctx.bezierCurveTo(cx + 114, h * 0.065, cx + 138, h * 0.20, cx + 126, h * 0.36);
-      ctx.lineTo(cx + 42, h * 0.34);
-      ctx.lineTo(cx - 10, h * 0.22);
-      ctx.closePath();
-      ctx.fill();
-
-      // Zygomatic Arch + Mandible Ramus + Nasal Cartilage
-      ctx.fillStyle = "#E6DAC3";
-      ctx.fillRect(cx + 35, h * 0.39, 86, 13);
-      ctx.beginPath();
-      ctx.moveTo(cx + 88, h * 0.42);
-      ctx.lineTo(cx + 104, h * 0.62);
-      ctx.lineTo(cx + 18, h * 0.67);
-      ctx.lineTo(cx + 18, h * 0.61);
-      ctx.lineTo(cx + 76, h * 0.56);
-      ctx.closePath();
-      ctx.fill();
-
-      // Bluish Hyaline Alar Nasal Cartilage (Just like Image 4!)
-      ctx.fillStyle = "#BAC8D8";
-      ctx.beginPath();
-      ctx.moveTo(cx - 4, h * 0.40);
-      ctx.lineTo(cx + 22, h * 0.46);
-      ctx.lineTo(cx - 4, h * 0.485);
-      ctx.closePath();
-      ctx.fill();
-    }
-
-    // 2. STRIATED MUSCULAR LAYER (Exact Image 4 Muscle Groups!)
+    // 1. MUSCULAR SYSTEM (Deltoid, Pectoralis, Biceps, Rectus Abdominis, Quadriceps, Gastrocnemius)
     if (anatomyState.layers.muscular) {
-      // Frontal Belly of Occipitofrontalis (Warm Orange-Terracotta vertical fibers!)
-      drawMuscleBundle(
-        [[cx - 6, h * 0.09], [cx + 78, h * 0.11], [cx + 82, h * 0.28], [cx - 6, h * 0.29]],
-        "#DF6D27", "rgba(255, 194, 132, 0.42)", 16
-      );
+      ctx.fillStyle = "#9D3B33";
+      // Pectoralis & Abdominal wall
+      ctx.beginPath(); ctx.ellipse(cx + 26, h * 0.24, 28, 22, -0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx - 26, h * 0.24, 28, 22, 0.15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(cx - 32, h * 0.31, 64, h * 0.18);
+      // Deltoid, Biceps & Forearm flexors (both sides)
+      [-1, 1].forEach(dir => {
+        ctx.fillStyle = "#AE433A";
+        ctx.beginPath(); ctx.ellipse(cx + dir * 64, h * 0.21, 18, 22, dir * -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + dir * 88, h * 0.31, 13, 34, dir * -0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + dir * 112, h * 0.44, 10, 34, dir * -0.35, 0, Math.PI * 2); ctx.fill();
+        // Quadriceps & Calf muscles
+        ctx.fillStyle = "#A43D35";
+        ctx.beginPath(); ctx.ellipse(cx + dir * 32, h * 0.63, 17, 56, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + dir * 31, h * 0.82, 13, 46, 0, 0, Math.PI * 2); ctx.fill();
+      });
+    }
 
-      // Orbital Part of Orbicularis Oculi (Concentric Russet-Red Ring + Exposed Eyeball!)
-      ctx.save();
-      const eyeX = cx + 48, eyeY = h * 0.345;
-      ctx.fillStyle = "#A33E37";
-      ctx.beginPath(); ctx.ellipse(eyeX, eyeY, 42, 27, -0.05, 0, Math.PI * 2); ctx.fill();
-      for (let r = 14; r <= 39; r += 5) {
-        ctx.strokeStyle = "rgba(245, 165, 150, 0.32)";
-        ctx.lineWidth = 1.1;
-        ctx.beginPath(); ctx.ellipse(eyeX, eyeY, r, r * 0.64, -0.05, 0, Math.PI * 2); ctx.stroke();
+    // 2. SKELETAL SYSTEM (206 Bones: Skull, Spine, 12 Ribs, Pelvis, Humerus/Radius/Ulna, Femur/Tibia/Fibula)
+    if (anatomyState.layers.skeletal) {
+      ctx.strokeStyle = "#EFE6D5";
+      ctx.fillStyle = "#EAE0CC";
+      // Cranial vault
+      ctx.beginPath(); ctx.arc(cx, h * 0.082, 24, 0, Math.PI * 2); ctx.fill();
+      // Vertebral Column & Sternum
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(cx, h * 0.13); ctx.lineTo(cx, h * 0.50); ctx.stroke();
+      // Thoracic Ribcage Arcs
+      ctx.lineWidth = 2.4;
+      for (let r = 0; r < 6; r++) {
+        const ry = h * (0.20 + r * 0.022);
+        const rw = 36 + Math.sin((r / 5) * Math.PI) * 12;
+        ctx.beginPath(); ctx.ellipse(cx, ry, rw, 9, 0, 0, Math.PI); ctx.stroke();
       }
-      // Eyeball inside dissected orbit
-      ctx.fillStyle = "#F0ECE6";
-      ctx.beginPath(); ctx.ellipse(eyeX - 2, eyeY, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#4B2E1E";
-      ctx.beginPath(); ctx.arc(eyeX - 3, eyeY, 6.8, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#111";
-      ctx.beginPath(); ctx.arc(eyeX - 3, eyeY, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      // Transverse Nasalis + Levator Labii Superioris + Zygomaticus Major
-      drawMuscleBundle(
-        [[cx - 4, h * 0.39], [cx + 25, h * 0.42], [cx + 22, h * 0.47], [cx - 4, h * 0.45]],
-        "#B0463E", "rgba(255,180,170,0.35)", 7
-      );
-      drawMuscleBundle(
-        [[cx + 22, h * 0.41], [cx + 56, h * 0.41], [cx + 42, h * 0.54], [cx + 18, h * 0.53]],
-        "#9E3B34", "rgba(255,175,165,0.35)", 9
-      );
-      drawMuscleBundle(
-        [[cx + 62, h * 0.42], [cx + 92, h * 0.43], [cx + 46, h * 0.58], [cx + 34, h * 0.55]],
-        "#AE433B", "rgba(255,175,165,0.35)", 8
-      );
-
-      // Masseter + Parotid Gland (Golden Lobulated Gland anterior to ear!)
-      drawMuscleBundle(
-        [[cx + 68, h * 0.44], [cx + 106, h * 0.45], [cx + 96, h * 0.63], [cx + 58, h * 0.62]],
-        "#8D332D", "rgba(240,155,145,0.32)", 10
-      );
-      ctx.fillStyle = "#D89E3F";
+      // Clavicles & Pelvic Ilium Wings
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - 58, h * 0.185); ctx.lineTo(cx + 58, h * 0.185); ctx.stroke();
       ctx.beginPath();
-      ctx.ellipse(cx + 104, h * 0.51, 18, 28, 0.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Labial Orbicularis Oris
-      ctx.fillStyle = "#A94139";
-      ctx.beginPath(); ctx.ellipse(cx + 6, h * 0.57, 38, 16, 0, 0, Math.PI * 2); ctx.fill();
-
-      // Sternocleidomastoid (SCM) & Infrahyoid Neck Muscles
-      drawMuscleBundle(
-        [[cx + 96, h * 0.58], [cx + 124, h * 0.60], [cx + 168, h * 0.96], [cx + 44, h * 0.96]],
-        "#9D3C34", "rgba(250, 175, 165, 0.36)", 16
-      );
-      drawMuscleBundle(
-        [[cx - 4, h * 0.69], [cx + 42, h * 0.70], [cx + 48, h * 0.96], [cx - 4, h * 0.96]],
-        "#88312B", "rgba(240, 160, 150, 0.30)", 10
-      );
-    }
-
-    // 3. VENOUS TREE (Deep Cobalt-Sapphire Internal Jugular + Facial + Temporal Veins!)
-    if (anatomyState.layers.venous) {
-      ctx.strokeStyle = "#1E56DF";
-      ctx.lineCap = "round";
-      // Internal Jugular Vein trunk
-      ctx.lineWidth = 7.5;
-      ctx.beginPath();
-      ctx.moveTo(cx + 76, h * 0.96);
-      ctx.bezierCurveTo(cx + 74, h * 0.80, cx + 82, h * 0.66, cx + 96, h * 0.48);
+      ctx.ellipse(cx - 28, h * 0.49, 20, 15, -0.3, 0, Math.PI * 2);
+      ctx.ellipse(cx + 28, h * 0.49, 20, 15, 0.3, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Superficial Temporal & Facial Venous Tributaries
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(cx + 96, h * 0.48);
-      ctx.bezierCurveTo(cx + 104, h * 0.34, cx + 92, h * 0.22, cx + 64, h * 0.13);
-      ctx.moveTo(cx + 98, h * 0.31);
-      ctx.bezierCurveTo(cx + 116, h * 0.24, cx + 122, h * 0.18, cx + 114, h * 0.12);
-      ctx.moveTo(cx + 78, h * 0.68);
-      ctx.bezierCurveTo(cx + 52, h * 0.62, cx + 36, h * 0.50, cx + 22, h * 0.38);
-      ctx.stroke();
-    }
-
-    // 4. ARTERIAL TREE (Pulsating Crimson Common/External Carotid + Facial + Temporal Branches!)
-    if (anatomyState.layers.arterial) {
-      const pulseW = 1 + Math.sin(anatomyState.pulseT * 4.2) * 0.08;
-      ctx.strokeStyle = "#D91E2A";
-      ctx.lineCap = "round";
-
-      // Common -> External Carotid Trunk
-      ctx.lineWidth = 5.6 * pulseW;
-      ctx.beginPath();
-      ctx.moveTo(cx + 62, h * 0.96);
-      ctx.bezierCurveTo(cx + 60, h * 0.82, cx + 68, h * 0.68, cx + 88, h * 0.47);
-      ctx.stroke();
-
-      // Superior Thyroid Artery (Descending anterior branch)
-      ctx.lineWidth = 2.4;
-      ctx.beginPath();
-      ctx.moveTo(cx + 64, h * 0.75);
-      ctx.quadraticCurveTo(cx + 44, h * 0.78, cx + 34, h * 0.88);
-      ctx.stroke();
-
-      // Tortuous Facial Artery (Mandible hook -> mouth corner -> angular artery)
-      ctx.lineWidth = 2.8 * pulseW;
-      ctx.beginPath();
-      ctx.moveTo(cx + 72, h * 0.66);
-      ctx.bezierCurveTo(cx + 54, h * 0.65, cx + 48, h * 0.58, cx + 36, h * 0.54);
-      ctx.bezierCurveTo(cx + 26, h * 0.49, cx + 24, h * 0.43, cx + 18, h * 0.37);
-      ctx.stroke();
-
-      // Transverse Facial Artery + Superficial Temporal Bifurcation (Frontal & Parietal)
-      ctx.lineWidth = 2.3;
-      ctx.beginPath();
-      ctx.moveTo(cx + 88, h * 0.47);
-      ctx.lineTo(cx + 52, h * 0.47); // Transverse facial
-      ctx.moveTo(cx + 88, h * 0.47);
-      ctx.bezierCurveTo(cx + 96, h * 0.35, cx + 84, h * 0.22, cx + 48, h * 0.14); // Frontal branch
-      ctx.moveTo(cx + 91, h * 0.33);
-      ctx.bezierCurveTo(cx + 112, h * 0.25, cx + 120, h * 0.19, cx + 108, h * 0.11); // Parietal branch
-      ctx.stroke();
-    }
-
-    // 5. CRANIAL NERVE VII (FACIAL NERVE PES ANSERINUS — GOLDEN BRANCHES!)
-    if (anatomyState.layers.nervous) {
-      ctx.strokeStyle = "#F7C948";
-      ctx.lineWidth = 1.7;
-      const hubX = cx + 104, hubY = h * 0.49;
-      const targets = [
-        [cx + 68, h * 0.22], // Temporal
-        [cx + 58, h * 0.37], // Zygomatic
-        [cx + 38, h * 0.50], // Buccal
-        [cx + 36, h * 0.63], // Marginal Mandibular
-        [cx + 54, h * 0.78]  // Cervical
-      ];
-      targets.forEach(t => {
+      // Long Limb Bones (Humerus, Radius/Ulna, Femur, Patella, Tibia/Fibula)
+      ctx.lineWidth = 4.5;
+      [-1, 1].forEach(dir => {
         ctx.beginPath();
-        ctx.moveTo(hubX, hubY);
-        ctx.quadraticCurveTo((hubX + t[0]) * 0.5, hubY - 6, t[0], t[1]);
+        ctx.moveTo(cx + dir * 64, h * 0.195); ctx.lineTo(cx + dir * 98, h * 0.36); // Humerus
+        ctx.lineTo(cx + dir * 122, h * 0.51); // Radius/Ulna
+        ctx.moveTo(cx + dir * 32, h * 0.51); ctx.lineTo(cx + dir * 32, h * 0.73); // Femur
+        ctx.lineTo(cx + dir * 31, h * 0.93); // Tibia
+        ctx.lineTo(cx + dir * 42, h * 0.955); // Foot tarsals
         ctx.stroke();
       });
     }
 
+    // 3. VITAL INTERNAL ORGANS (Brain, Lungs, Beating Heart, Diaphragm, Liver, Stomach, Intestines, Kidneys)
+    if (anatomyState.layers.organs) {
+      // Cerebrum hemispheres
+      ctx.fillStyle = "#F0B6C2";
+      ctx.beginPath(); ctx.ellipse(cx, h * 0.078, 20, 16, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Right & Left Lungs
+      ctx.fillStyle = "rgba(235, 148, 162, 0.88)";
+      ctx.beginPath(); ctx.ellipse(cx - 24, h * 0.255, 19, 34, 0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 24, h * 0.255, 19, 34, -0.08, 0, Math.PI * 2); ctx.fill();
+
+      // Diaphragm Dome
+      ctx.strokeStyle = "#D96B43"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx - 46, h * 0.32); ctx.quadraticCurveTo(cx, h * 0.295, cx + 46, h * 0.32); ctx.stroke();
+
+      // Liver (Right upper quadrant — anatomical left of viewer!) + Gallbladder
+      ctx.fillStyle = "#8B2E28";
+      ctx.beginPath();
+      ctx.moveTo(cx - 42, h * 0.325); ctx.lineTo(cx + 12, h * 0.335); ctx.lineTo(cx - 38, h * 0.385);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#2E9E5B";
+      ctx.beginPath(); ctx.arc(cx - 22, h * 0.372, 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // J-Shaped Stomach (Left upper quadrant — right side of canvas!)
+      ctx.fillStyle = "#E08A6B";
+      ctx.beginPath(); ctx.ellipse(cx + 18, h * 0.36, 17, 13, 0.35, 0, Math.PI * 2); ctx.fill();
+
+      // Paired Kidneys
+      ctx.fillStyle = "#7B2834";
+      ctx.beginPath(); ctx.ellipse(cx - 22, h * 0.40, 8, 13, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 22, h * 0.395, 8, 13, 0.1, 0, Math.PI * 2); ctx.fill();
+
+      // Coiled Small & Large Intestines
+      ctx.strokeStyle = "#DFA18A"; ctx.lineWidth = 5.5; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 24, h * 0.42); ctx.bezierCurveTo(cx + 28, h * 0.41, cx - 28, h * 0.45, cx + 24, h * 0.46);
+      ctx.stroke();
+
+      // Beating 4-Chambered Heart!
+      ctx.fillStyle = "#D91E2A";
+      ctx.beginPath();
+      ctx.ellipse(cx + 7, h * 0.27, 13 * beat, 16 * beat, -0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 4. VENOUS SYSTEM (SVC, IVC, Jugular, Subclavian, Iliac & Femoral/Saphenous Veins)
+    if (anatomyState.layers.venous) {
+      ctx.strokeStyle = "#2260EB"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, h * 0.11); ctx.lineTo(cx - 6, h * 0.48); // Jugular -> SVC -> IVC
+      ctx.moveTo(cx - 6, h * 0.20); ctx.lineTo(cx + 114, h * 0.49); // Subclavian/Cephalic
+      ctx.moveTo(cx - 6, h * 0.48); ctx.lineTo(cx + 28, h * 0.93); // Iliac -> Femoral -> Saphenous
+      ctx.moveTo(cx - 6, h * 0.48); ctx.lineTo(cx - 28, h * 0.93);
+      ctx.stroke();
+    }
+
+    // 5. ARTERIAL SYSTEM (Aortic Arch -> Carotids -> Brachial/Radial -> Abdominal Aorta -> Femoral -> Dorsalis Pedis)
+    if (anatomyState.layers.arterial) {
+      ctx.strokeStyle = "#EB212E"; ctx.lineWidth = 2.8 * beat; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx + 4, h * 0.25); ctx.quadraticCurveTo(cx + 4, h * 0.21, cx + 2, h * 0.48); // Aorta
+      ctx.moveTo(cx + 3, h * 0.22); ctx.lineTo(cx + 6, h * 0.10); // Carotid
+      ctx.moveTo(cx + 4, h * 0.22); ctx.lineTo(cx + 120, h * 0.50); // Brachial -> Radial
+      ctx.moveTo(cx + 2, h * 0.48); ctx.lineTo(cx + 33, h * 0.95); // Iliac -> Femoral -> Tibial -> Pedal
+      ctx.moveTo(cx + 2, h * 0.48); ctx.lineTo(cx - 33, h * 0.95);
+      ctx.stroke();
+    }
+
+    // 6. NERVOUS SYSTEM (Spinal Cord, Brachial Plexus & Sciatic Nerve L4–S3)
+    if (anatomyState.layers.nervous) {
+      ctx.strokeStyle = "#F7CC46"; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(cx, h * 0.09); ctx.lineTo(cx, h * 0.46); // CNS axis
+      ctx.moveTo(cx, h * 0.18); ctx.lineTo(cx + 124, h * 0.51); // Brachial plexus -> Median/Radial/Ulnar
+      ctx.moveTo(cx, h * 0.46); ctx.lineTo(cx + 37, h * 0.92); // Sciatic -> Tibial/Fibular
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderThoraxAbdomenScene(w, h, cx, splitX, beat) {
+    // Zoomed Trunk Silhouette (Neck to Pelvis)
+    const drawTrunk = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx - 34, h * 0.04); ctx.lineTo(cx + 34, h * 0.04);
+      ctx.lineTo(cx + 155, h * 0.14); ctx.lineTo(cx + 135, h * 0.95);
+      ctx.lineTo(cx - 135, h * 0.95); ctx.lineTo(cx - 155, h * 0.14);
+      ctx.closePath();
+    };
+
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, splitX, h); ctx.clip();
+    drawTrunk(); ctx.fillStyle = "#9C6A4E"; ctx.fill(); ctx.restore();
+
+    ctx.save(); ctx.beginPath(); ctx.rect(splitX, 0, w - splitX, h); ctx.clip();
+    drawTrunk(); ctx.fillStyle = "#3A1F1B"; ctx.fill();
+
+    if (anatomyState.layers.skeletal) {
+      ctx.strokeStyle = "rgba(239, 230, 213, 0.55)"; ctx.lineWidth = 4;
+      for (let r = 0; r < 8; r++) {
+        const ry = h * (0.14 + r * 0.042);
+        ctx.beginPath(); ctx.ellipse(cx, ry, 108, 18, 0, 0, Math.PI); ctx.stroke();
+      }
+    }
+    if (anatomyState.layers.organs) {
+      // Lungs
+      ctx.fillStyle = "#E48D9E";
+      ctx.beginPath(); ctx.ellipse(cx - 64, h * 0.27, 46, 86, 0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 66, h * 0.27, 44, 84, -0.08, 0, Math.PI * 2); ctx.fill();
+      // Diaphragm
+      ctx.strokeStyle = "#E06D3E"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(cx - 122, h * 0.46); ctx.quadraticCurveTo(cx, h * 0.40, cx + 122, h * 0.46); ctx.stroke();
+      // Liver
+      ctx.fillStyle = "#8E2E27";
+      ctx.beginPath(); ctx.moveTo(cx - 112, h * 0.47); ctx.lineTo(cx + 28, h * 0.49); ctx.lineTo(cx - 98, h * 0.64); ctx.closePath(); ctx.fill();
+      // Stomach & Pancreas
+      ctx.fillStyle = "#E38B6B";
+      ctx.beginPath(); ctx.ellipse(cx + 46, h * 0.56, 44, 28, 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#F2C96B";
+      ctx.beginPath(); ctx.ellipse(cx + 14, h * 0.65, 38, 11, -0.1, 0, Math.PI * 2); ctx.fill();
+      // Kidneys
+      ctx.fillStyle = "#7A2532";
+      ctx.beginPath(); ctx.ellipse(cx - 52, h * 0.72, 20, 32, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 52, h * 0.70, 20, 32, 0.1, 0, Math.PI * 2); ctx.fill();
+      // Intestines
+      ctx.strokeStyle = "#DDA088"; ctx.lineWidth = 14; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(cx - 70, h * 0.79); ctx.bezierCurveTo(cx + 80, h * 0.76, cx - 80, h * 0.87, cx + 70, h * 0.89); ctx.stroke();
+      // 4-Chambered Heart
+      ctx.fillStyle = "#D91E2A";
+      ctx.beginPath(); ctx.ellipse(cx + 16, h * 0.32, 36 * beat, 44 * beat, -0.25, 0, Math.PI * 2); ctx.fill();
+    }
+    if (anatomyState.layers.venous) {
+      ctx.strokeStyle = "#2260EB"; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(cx - 14, h * 0.08); ctx.lineTo(cx - 14, h * 0.94); ctx.stroke();
+    }
+    if (anatomyState.layers.arterial) {
+      ctx.strokeStyle = "#EE2230"; ctx.lineWidth = 9 * beat;
+      ctx.beginPath();
+      ctx.moveTo(cx + 12, h * 0.26); ctx.arc(cx + 4, h * 0.19, 24, 0, Math.PI, true);
+      ctx.moveTo(cx + 6, h * 0.19); ctx.lineTo(cx + 6, h * 0.94);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderHeadNeckScene(w, h, cx, splitX, beat) {
+    const drawHead = () => {
+      ctx.beginPath();
+      ctx.moveTo(cx, h * 0.06);
+      ctx.bezierCurveTo(cx + 120, h * 0.06, cx + 146, h * 0.21, cx + 136, h * 0.36);
+      ctx.bezierCurveTo(cx + 150, h * 0.39, cx + 148, h * 0.47, cx + 132, h * 0.48);
+      ctx.bezierCurveTo(cx + 122, h * 0.59, cx + 100, h * 0.66, cx + 76, h * 0.68);
+      ctx.bezierCurveTo(cx + 84, h * 0.80, cx + 126, h * 0.90, cx + 180, h * 0.96);
+      ctx.lineTo(cx - 175, h * 0.96);
+      ctx.bezierCurveTo(cx - 118, h * 0.90, cx - 78, h * 0.80, cx - 74, h * 0.68);
+      ctx.bezierCurveTo(cx - 98, h * 0.66, cx - 120, h * 0.59, cx - 128, h * 0.48);
+      ctx.bezierCurveTo(cx - 144, h * 0.47, cx - 144, h * 0.39, cx - 130, h * 0.36);
+      ctx.bezierCurveTo(cx - 140, h * 0.21, cx - 114, h * 0.06, cx, h * 0.06);
+      ctx.closePath();
+    };
+
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, splitX, h); ctx.clip();
+    drawHead(); ctx.fillStyle = "#9C694E"; ctx.fill();
+    ctx.fillStyle = "#F2ECE4"; ctx.beginPath(); ctx.ellipse(cx - 48, h * 0.345, 19, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#3E2417"; ctx.beginPath(); ctx.arc(cx - 46, h * 0.345, 7, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
-    // Sagittal Dissection Plane Divider Line
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(splitX, 18); ctx.lineTo(splitX, h - 18); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(splitX, 0, w - splitX, h); ctx.clip();
+    drawHead(); ctx.fillStyle = "#5B3429"; ctx.fill();
+    if (anatomyState.layers.skeletal) {
+      ctx.fillStyle = "#E8DEC8";
+      ctx.beginPath(); ctx.arc(cx + 22, h * 0.22, 92, -Math.PI * 0.5, Math.PI * 0.35); ctx.fill();
+    }
+    if (anatomyState.layers.muscular) {
+      ctx.fillStyle = "#DF6D27"; ctx.fillRect(cx - 4, h * 0.09, 84, h * 0.19);
+      ctx.fillStyle = "#A33E37";
+      ctx.beginPath(); ctx.ellipse(cx + 48, h * 0.345, 40, 26, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + 6, h * 0.57, 36, 15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cx + 92, h * 0.58); ctx.lineTo(cx + 124, h * 0.60); ctx.lineTo(cx + 166, h * 0.96); ctx.lineTo(cx + 46, h * 0.96); ctx.closePath(); ctx.fill();
+    }
+    if (anatomyState.layers.venous) {
+      ctx.strokeStyle = "#1E56DF"; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(cx + 76, h * 0.96); ctx.bezierCurveTo(cx + 74, h * 0.78, cx + 84, h * 0.64, cx + 96, h * 0.46); ctx.stroke();
+    }
+    if (anatomyState.layers.arterial) {
+      ctx.strokeStyle = "#D91E2A"; ctx.lineWidth = 5.4 * beat;
+      ctx.beginPath();
+      ctx.moveTo(cx + 62, h * 0.96); ctx.bezierCurveTo(cx + 60, h * 0.80, cx + 68, h * 0.66, cx + 88, h * 0.46);
+      ctx.lineTo(cx + 52, h * 0.14);
+      ctx.moveTo(cx + 70, h * 0.65); ctx.quadraticCurveTo(cx + 44, h * 0.58, cx + 22, h * 0.39);
+      ctx.stroke();
+    }
+    if (anatomyState.layers.nervous) {
+      ctx.strokeStyle = "#F7C948"; ctx.lineWidth = 1.8;
+      [[cx + 68, h * 0.22], [cx + 58, h * 0.37], [cx + 38, h * 0.50], [cx + 36, h * 0.63]].forEach(t => {
+        ctx.beginPath(); ctx.moveTo(cx + 102, h * 0.49); ctx.lineTo(t[0], t[1]); ctx.stroke();
+      });
+    }
+    ctx.restore();
+  }
 
-    // Active Selected Landmark Glowing Target + Crisp White Pointer Leader Line (Image 4 Style!)
-    const sel = ANATOMY_PARTS[anatomyState.selectedPart];
+  function renderAnatomy() {
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const yawShift = anatomyState.yawDeg * 0.75;
+    const cx = w * 0.50 + yawShift;
+    const splitX = w * (1 - anatomyState.splitPct);
+    const beat = 1 + Math.sin(anatomyState.pulseT * 4.4) * 0.045;
+
+    if (anatomyState.region === "fullbody") renderFullBodyScene(w, h, cx, splitX, beat);
+    else if (anatomyState.region === "thorax_abdomen") renderThoraxAbdomenScene(w, h, cx, splitX, beat);
+    else renderHeadNeckScene(w, h, cx, splitX, beat);
+
+    // Sagittal Dissection Plane Line
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(splitX, 14); ctx.lineTo(splitX, h - 14); ctx.stroke();
+
+    // Active Landmark Pointer Leader Line
+    const reg = ANATOMY_REGIONS[anatomyState.region];
+    const sel = reg?.parts[anatomyState.selectedPart];
     if (sel) {
       const px = sel.x * w + yawShift * 0.45;
       const py = sel.y * h;
@@ -857,10 +949,7 @@ function initAnatomyStudio() {
 
       ctx.strokeStyle = "rgba(255, 255, 255, 0.88)";
       ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(edgeX, py);
-      ctx.lineTo(px, py);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(edgeX, py); ctx.lineTo(px, py); ctx.stroke();
 
       ctx.fillStyle = "#FF8A4D";
       ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
@@ -1765,12 +1854,12 @@ const STUDY_PASSAGES = {
     ]
   },
   anatomy: {
-    digest: "Bell’s Palsy (LMN CN VII lesion) paralyzes the <strong>entire ipsilateral half of face</strong> (including forehead Occipitofrontalis &amp; Orbicularis Oculi), whereas UMN stroke spares the forehead!",
+    digest: "Human homeostasis relies on coordinated organ systems: <strong>Left Ventricle → Aorta</strong> perfuses tissues at 5 L/min, <strong>300M Pulmonary Alveoli</strong> exchange O₂/CO₂, <strong>Liver</strong> processes portal nutrients, and <strong>2M Nephrons</strong> filter 180 L/day!",
     paragraphs: [
-      { cls: "faded-edge", html: "Emerging from the stylomastoid foramen, the main trunk of the seventh cranial nerve enters the posteromedial surface of the parotid gland." },
-      { cls: "", html: `<span class="lumi-hl">Facial nerve pes anserinus</span><span class="lumi-tri"></span> fans into five motor divisions—Temporal, Zygomatic, Buccal, Marginal Mandibular, and Cervical—innervating every muscle of facial expression.` },
-      { cls: "", html: `Deep to the gland,<span class="lumi-tri"></span> the <span class="lumi-hl">external carotid artery</span><span class="lumi-tri"></span> bifurcates into maxillary and superficial temporal arteries, giving a palpable pre-auricular pulse anterior to the tragus.` },
-      { cls: "faded-bottom", html: "Bilateral cortical innervation of the upper facial nucleus spares forehead wrinkling in supranuclear stroke lesions." }
+      { cls: "faded-edge", html: "Across eleven integrated organ systems, oxygen, electrolytes, and neural action potentials synchronize every cell from cranial cortex to pedal capillaries." },
+      { cls: "", html: `<span class="lumi-hl">Systemic cardiac circulation</span><span class="lumi-tri"></span> propels oxygenated blood from the thick-walled left ventricle through the aortic arch to cerebral, coronary, hepatic, renal, and limb arterial beds.` },
+      { cls: "", html: `Simultaneously,<span class="lumi-tri"></span> the <span class="lumi-hl">brachial and lumbosacral plexuses</span><span class="lumi-tri"></span> transmit motor commands from spinal segments down to upper and lower extremity muscle compartments.` },
+      { cls: "faded-bottom", html: "Retroperitoneal kidneys and the portal triad maintain plasma osmolarity, acid-base pH, and metabolic detoxification around the clock." }
     ]
   },
   quantum: {
@@ -1867,7 +1956,7 @@ function appendChatBubble(role, html) {
   const div = document.createElement("div");
   div.className = `chat-bubble ${role}`;
   div.innerHTML = role === "assistant"
-    ? `<div class="cb-meta">Lumi · Liquid Glass Tutor</div><div class="cb-text">${html}</div>`
+    ? `<div class="cb-meta">Lumi</div><div class="cb-text">${html}</div>`
     : `<div class="cb-text">${html.replace(/</g, "&lt;")}</div>`;
   stream.appendChild(div);
   stream.scrollTop = stream.scrollHeight;
@@ -1876,29 +1965,11 @@ function appendChatBubble(role, html) {
 
 async function sendChatPrompt(userQuery) {
   appendChatBubble("user", userQuery);
-  const thinkingBubble = appendChatBubble("assistant", "<em>Refracting syllabus &amp; generating exam breakdown...</em>");
-
-  if (sessionGeminiKey) {
-    try {
-      const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(sessionGeminiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `You are Lumi, a concise practical-lab exam AI tutor (C, C++, Java, HTML, MATLAB, SolidWorks CAED, Physics, Chemistry, 3D Human Anatomy). Answer in 3 crisp exam-ready bullet points.\n\nQuestion: ${userQuery}` }] }]
-        })
-      });
-      const json = await resp.json();
-      const reply = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (reply) {
-        thinkingBubble.querySelector(".cb-text").innerHTML = formatMarkdownLite(reply);
-        return;
-      }
-    } catch (_) {}
-  }
+  const thinkingBubble = appendChatBubble("assistant", "<em>Preparing exam breakdown...</em>");
 
   setTimeout(() => {
     thinkingBubble.querySelector(".cb-text").innerHTML = generateSmartExamAnswer(userQuery);
-  }, 340);
+  }, 300);
 }
 
 function formatMarkdownLite(md) {
@@ -1916,8 +1987,8 @@ function generateSmartExamAnswer(q) {
   if (low.includes("java") || low.includes("thread")) {
     return `<strong>Java Practical Viva Top 3:</strong><br/>• <strong><code>JDK</code> vs <code>JRE</code> vs <code>JVM</code>:</strong> JVM executes bytecode; JRE = JVM + standard libraries; JDK = JRE + <code>javac</code> compiler.<br/>• <strong>Multithreading:</strong> Prefer implementing <code>Runnable</code> over extending <code>Thread</code> so your class can still extend another base class.<br/>• <strong>Checked vs Unchecked Exceptions:</strong> <code>IOException</code> must be caught/declared; <code>NullPointerException</code> is a runtime unchecked exception.`;
   }
-  if (low.includes("carotid") || low.includes("anatomy") || low.includes("facial") || low.includes("cn vii") || low.includes("mnemonic")) {
-    return `<strong>Head &amp; Neck Anatomy Mnemonics:</strong><br/>• <strong>External Carotid 8 Branches:</strong> <em>Some Anatomists Like Freaking Out Poor Medical Students</em> (Sup. Thyroid, Asc. Pharyngeal, Lingual, Facial, Occipital, Post. Auricular, Maxillary, Sup. Temporal).<br/>• <strong>Facial Nerve (CN VII) Motor Branches:</strong> <em>To Zanzibar By Motor Car</em> (Temporal, Zygomatic, Buccal, Marginal Mandibular, Cervical).<br/>• <strong>Clinical Viva:</strong> LMN CN VII palsy (Bell’s) affects both upper &amp; lower ipsilateral face!`;
+  if (low.includes("heart") || low.includes("lung") || low.includes("liver") || low.includes("kidney") || low.includes("bone") || low.includes("sciatic") || low.includes("brachial") || low.includes("femur") || low.includes("organ") || low.includes("body") || low.includes("anatomy") || low.includes("carotid") || low.includes("muscle") || low.includes("nerve") || low.includes("stomach")) {
+    return generateFullBodyAnatomyExplanation(q);
   }
   if (low.includes("titration") || low.includes("phenolphthalein") || low.includes("ph") || low.includes("chem")) {
     return `<strong>Volumetric Titration Viva Breakdown:</strong><br/>• <strong>Phenolphthalein Mechanism:</strong> Weak organic acid (HIn) that is colorless in acid (benzenoid form) and ionizes above <strong>pH 8.2</strong> into its resonant pink quinonoid ion (<code>In⁻</code>).<br/>• <strong>Why NaOH goes in Burette:</strong> Avoids leaving concentrated alkali sitting in pipettes, though rinse burette thoroughly with distilled water after exam so glass stopcock doesn't freeze!<br/>• <strong>Equivalence vs Endpoint:</strong> Equivalence is stoichiometric (<code>pH 7.00</code> for HCl+NaOH); endpoint is visual color change (<code>pH ~8.3</code>).`;

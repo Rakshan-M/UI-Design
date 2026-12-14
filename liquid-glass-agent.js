@@ -175,6 +175,8 @@
   const agent = {
     mode: "home",           // "home" | "lens" | "escort" | "roaming"
     inLensSection: false,   // True when Chapter XI (#section-ai-orb) is in viewport
+    searchingBar: false,    // True when user focuses/types in top white search bar!
+    searchOrbitT: 0,        // Continuous perimeter parameter [0..2π] around search bar
     draggingLens: false,
     lensRelX: 0.52,         // Relative [0..1] position inside #manuscriptSurface
     lensRelY: 0.52,
@@ -209,9 +211,10 @@
   };
 
   const CLICK_GREETINGS = [
-    "Hi! I'm Lumi, your Liquid Glass guide.",
+    "Hi! I'm Lumi, your study companion.",
+    "Start typing in the search bar—I'll glide right around it with you!",
     "Scroll to Chapter XI to watch me magnify your notes live!",
-    "Need C, C++, Java, HTML, Physics, Chem or 3D Z-Anatomy? Click ✦ Ask AI!",
+    "Need C, C++, Java, HTML, Physics, Chem or Full-Body Anatomy? Click ✦ Ask Lumi!",
     "14 campus PCs are open 2–3 PM in BSN Lab 304!"
   ];
 
@@ -307,7 +310,7 @@
         `<div class="lg-dots" id="lgTypingDots" hidden><span></span><span></span><span></span></div>` +
         `<div class="lg-bubble-text-wrap" id="lgBubbleTextWrap"><span id="lgBubbleText"></span><span class="lg-caret" id="lgBubbleCaret"></span></div>` +
       `</div>` +
-      `<button type="button" class="lg-orb-btn" id="lgOrbBtn" aria-label="Lumi Liquid Glass AI Agent">` +
+      `<button type="button" class="lg-orb-btn" id="lgOrbBtn" aria-label="Lumi Study Companion">` +
         `<div class="lg-ball" id="lgBall">` +
           `<canvas class="lg-glass-canvas" id="lgGlassCanvas" width="160" height="160"></canvas>` +
           `<div class="lg-inside">` +
@@ -320,16 +323,16 @@
           `</div>` +
         `</div>` +
       `</button>` +
-      `<button type="button" class="lg-ask-trigger" id="lgAskTrigger" title="Open Liquid Glass AI Helper (Shortcut: /)"><span class="lg-ask-spark">✦</span><span>Ask AI</span></button>` +
+      `<button type="button" class="lg-ask-trigger" id="lgAskTrigger" title="Chat with Lumi (Shortcut: /)"><span class="lg-ask-spark">✦</span><span>Ask Lumi</span></button>` +
       `<div class="lg-chat-capsule" id="lgChatCapsule" hidden>` +
         `<div class="lg-capsule-refract-bg"></div>` +
         `<div class="lg-capsule-sheen" id="lgCapsuleSheen"></div>` +
         `<div class="lg-capsule-content">` +
           `<div class="lg-cap-header">` +
-            `<div class="lg-cap-title"><span class="lg-cap-live-dot"></span><div><strong>Lumi · Liquid Glass AI</strong><small>Navigates labs · Compilers · 3D Anatomy</small></div></div>` +
+            `<div class="lg-cap-title"><span class="lg-cap-live-dot"></span><div><strong>Lumi · Campus Tutor</strong><small>Navigates labs · Compilers · Full-Body Anatomy</small></div></div>` +
             `<div class="lg-cap-header-btns"><button type="button" class="lg-cap-mini-btn" id="lgHomeBtn">🏠 Chair</button><button type="button" class="lg-cap-close" id="lgCapClose">✕</button></div>` +
           `</div>` +
-          `<div class="lg-cap-messages" id="lgCapMessages"><div class="lg-msg ai">Ask me to open <strong>C, C++, Java, HTML, MATLAB, SolidWorks</strong>, launch <strong>3D Z-Anatomy / Physics / Chemistry</strong>, or lock a <strong>2–3 PM Campus PC</strong>!</div></div>` +
+          `<div class="lg-cap-messages" id="lgCapMessages"><div class="lg-msg ai">Hi, I’m <strong>Lumi</strong>! Ask me to open <strong>C, C++, Java, HTML, MATLAB, SolidWorks</strong>, explain <strong>Full-Body Human Anatomy / Physics / Chemistry</strong>, or lock a <strong>2–3 PM Campus PC</strong>!</div></div>` +
           `<div class="lg-cap-chips">` +
             `<button type="button" data-cmd="c-cpp">💻 C / C++ / Java</button>` +
             `<button type="button" data-cmd="anatomy">🫀 3D Anatomy</button>` +
@@ -887,9 +890,10 @@
     }
 
     // 2. 3D Z-Anatomy Dissection Studio
-    if (low.includes("anatomy") || low.includes("biology") || low.includes("human") || low.includes("body") || low.includes("muscle") || low.includes("artery")) {
-      appendCapsuleMessage("ai", "Flying you to the <strong>Complete 3D Cranio-Cervical & Vascular Z-Anatomy Studio</strong>!");
-      escortAgentToElement("#anatomyStudio", "Toggle Muscular, Arterial, Venous & CN VII layers—or drag the Sagittal Dissection slider!");
+    // 2. Full-Body 3D Anatomy Studio
+    if (low.includes("anatomy") || low.includes("biology") || low.includes("human") || low.includes("body") || low.includes("muscle") || low.includes("artery") || low.includes("heart") || low.includes("organ") || low.includes("bone") || low.includes("liver") || low.includes("lung") || low.includes("kidney")) {
+      appendCapsuleMessage("ai", "Flying you to the <strong>Complete Full-Body Human 3D Anatomy Atlas</strong>!");
+      escortAgentToElement("#anatomyStudio", "Switch Full Body, Thorax & Viscera, or Head & Neck—or ask me about any organ below!");
       return;
     }
 
@@ -909,13 +913,13 @@
     }
 
     // 5. General Viva / Exam Q&A
-    const thinking = appendCapsuleMessage("ai", "<em>Refracting answer...</em>");
+    const thinking = appendCapsuleMessage("ai", "<em>Thinking...</em>");
     const ansHtml = typeof window.generateSmartExamAnswer === "function"
       ? window.generateSmartExamAnswer(q)
-      : "I can launch C, C++, Java, HTML, MATLAB, SolidWorks, Physics, Chemistry, or 3D Z-Anatomy—just tell me what you're studying!";
+      : "I'm Lumi! I can launch C, C++, Java, HTML, MATLAB, SolidWorks, Physics, Chemistry, or Full-Body Human Anatomy—just tell me what you're studying!";
     setTimeout(() => {
       thinking.innerHTML = ansHtml;
-      speakInBubble("Answered in Liquid Glass chat! ✨");
+      speakInBubble("Answered in Lumi chat! ✨");
     }, 280);
   }
 
@@ -1002,6 +1006,35 @@
       handleAssistantCommand(val);
     });
 
+    // Orbit around the top white search bar whenever the user focuses or types in it!
+    const topSearchInp = document.getElementById("topAiPromptInput");
+    let searchBlurTimer = null;
+    if (topSearchInp) {
+      topSearchInp.addEventListener("focus", () => {
+        clearTimeout(searchBlurTimer);
+        agent.searchingBar = true;
+        document.getElementById("lgAgentRoom")?.setAttribute("data-home", "false");
+        document.getElementById("lgGreeter")?.setAttribute("data-lens-mode", "true");
+        document.getElementById("lgSpeechBubble")?.classList.remove("open");
+        triggerCausticWave();
+      });
+      topSearchInp.addEventListener("input", () => {
+        clearTimeout(searchBlurTimer);
+        agent.searchingBar = true;
+        agent.searchOrbitT += 0.26; // Extra playful glide boost on every keystroke!
+        agent.wobble = Math.min(1.15, agent.wobble + 0.16);
+      });
+      topSearchInp.addEventListener("blur", () => {
+        searchBlurTimer = setTimeout(() => {
+          agent.searchingBar = false;
+          if (!agent.inLensSection && agent.mode === "home") {
+            document.getElementById("lgGreeter")?.removeAttribute("data-lens-mode");
+            document.getElementById("lgAgentRoom")?.setAttribute("data-home", "true");
+          }
+        }, 700);
+      });
+    }
+
     window.addEventListener("pointermove", (e) => {
       agent.pointerX = e.clientX;
       agent.pointerY = e.clientY;
@@ -1025,11 +1058,29 @@
     const seat = document.getElementById("lgRoomSeat");
     const compilerOpen = !document.getElementById("compilerPage")?.hasAttribute("hidden");
     const msSurface = document.getElementById("manuscriptSurface");
+    const searchBox = document.getElementById("topAiOmniboxForm");
 
     if (compilerOpen) {
       agent.targetScale = 0.54;
       agent.targetX = 24;
       agent.targetY = window.innerHeight - 96;
+    } else if (agent.searchingBar && searchBox) {
+      // ORBIT SMOOTHLY AROUND THE WHITE SEARCH BAR PERIMETER WHILE USER SEARCHES!
+      const sr = searchBox.getBoundingClientRect();
+      agent.searchOrbitT += 0.022;
+      agent.targetScale = 0.52;
+      const rPx = 60 * agent.scale;
+      const cx = sr.left + sr.width * 0.5;
+      const cy = sr.top + sr.height * 0.5;
+      const rx = sr.width * 0.5 + rPx * 0.72;
+      const ry = sr.height * 0.5 + rPx * 0.65;
+      // Superellipse (rounded-stadium) perimeter path hugging the white search bar cleanly!
+      const ca = Math.cos(agent.searchOrbitT);
+      const sa = Math.sin(agent.searchOrbitT);
+      const sx = Math.sign(ca) * Math.pow(Math.abs(ca), 0.62);
+      const sy = Math.sign(sa) * Math.pow(Math.abs(sa), 0.62);
+      agent.targetX = cx + sx * rx - rPx;
+      agent.targetY = cy + sy * ry - rPx;
     } else if (agent.inLensSection && msSurface) {
       // TAKE OVER MANUSCRIPT AT FULL 122PX SIZE!
       const mr = msSurface.getBoundingClientRect();
@@ -1087,8 +1138,15 @@
     const eyesHappy = document.getElementById("lgEyesHappy");
     if (face && eyesNormal && eyesHappy) {
       const rPx = 60 * agent.scale;
-      const lookDx = Math.max(-1, Math.min(1, (agent.pointerX - (agent.x + rPx)) / 240));
-      const lookDy = Math.max(-1, Math.min(1, (agent.pointerY - (agent.y + rPx)) / 240));
+      let focusX = agent.pointerX;
+      let focusY = agent.pointerY;
+      if (agent.searchingBar && searchBox) {
+        const sr = searchBox.getBoundingClientRect();
+        focusX = sr.left + sr.width * 0.45;
+        focusY = sr.top + sr.height * 0.4;
+      }
+      const lookDx = Math.max(-1, Math.min(1, (focusX - (agent.x + rPx)) / 220));
+      const lookDy = Math.max(-1, Math.min(1, (focusY - (agent.y + rPx)) / 220));
       const breatheY = Math.sin(now * 0.0032) * 1.2;
 
       face.style.opacity = (agent.inLensSection && speed > 0.8) ? "0.72" : "0.96";
@@ -1153,7 +1211,7 @@
     setTimeout(() => {
       const hr = new Date().getHours();
       const salutation = hr < 12 ? "Good morning!" : (hr < 17 ? "Good afternoon!" : "Good evening!");
-      speakInBubble(`${salutation} I'm Lumi.\nClick me or '✦ Ask AI' to explore!`);
+      speakInBubble(`${salutation} I'm Lumi.\nClick me or '✦ Ask Lumi' to explore!`);
     }, 900);
   });
 })();

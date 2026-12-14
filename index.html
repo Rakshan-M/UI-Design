@@ -209,99 +209,63 @@
     <main class="editions-canvas">
 
       <!-- ==================================================================
-           CHAPTER I: GEMINI-STYLE TOP AI AGENT COMMAND STUDIO (Image 3 Reference)
+           CHAPTER I: CLEAN WHITE AESTHETIC LUMI SEARCH BAR
            ================================================================== -->
       <section class="chapter top-ai-studio-chapter" id="section-ai-top" data-nav="section-ai-top">
-        <div class="ai-command-hero reveal-up">
-          <div class="ai-studio-glow" aria-hidden="true"></div>
-
-          <div class="ai-studio-inner">
-            <div class="ai-studio-eyebrow">
-              <span class="gem-spark">✦</span>
-              <span>SHIFTLAB AI EXAM &amp; LAB ORCHESTRATOR</span>
-            </div>
-
-            <h2 class="ai-studio-heading">Where should we start?</h2>
-
-            <!-- Omnibox Input Card -->
-            <form class="ai-omnibox" id="topAiOmniboxForm" onsubmit="handleTopOmniboxSubmit(event)">
+        <div class="clean-white-search-wrap reveal-up">
+          <form class="ai-omnibox-white" id="topAiOmniboxForm" onsubmit="handleTopOmniboxSubmit(event)">
+            <div class="ai-omni-input-row">
+              <span class="omni-search-spark" aria-hidden="true">✦</span>
               <input
                 type="text"
                 id="topAiPromptInput"
-                class="ai-omnibox-input"
-                placeholder="Ask Lumi / Gemini — run C++, Java, HTML, open 3D Z-Anatomy, Physics/Chem lab, or book a 2 PM PC..."
+                class="ai-omnibox-input-white"
+                placeholder="Ask Lumi — search any subject, run C/C++/Java/MATLAB, explore full-body anatomy, or book a 2 PM lab PC..."
                 autocomplete="off"
               />
+            </div>
 
-              <div class="ai-omnibox-toolbar">
-                <div class="ai-omni-left">
-                  <label class="omni-icon-btn" title="Upload PDF / Notes / Code File (.txt, .md, .c, .cpp, .java, .py, .m)">
-                    <input type="file" accept=".txt,.md,.c,.cpp,.java,.html,.py,.m" hidden onchange="handleStudyFileUpload(event)" />
-                    <span>＋</span>
-                  </label>
+            <div class="ai-omnibox-toolbar-white">
+              <div class="ai-omni-left">
+                <label class="omni-white-icon-btn" title="Upload Notes or Code File (.txt, .md, .c, .cpp, .java, .py, .m)">
+                  <input type="file" accept=".txt,.md,.c,.cpp,.java,.html,.py,.m" hidden onchange="handleStudyFileUpload(event)" />
+                  <span>＋</span>
+                </label>
 
-                  <button type="button" class="omni-pill-btn" onclick="triggerGuidedTourFromTop()">
-                    <span class="omni-screen-ico">▣</span>
-                    <span>Guided Lab Tour</span>
-                  </button>
-
-                  <button type="button" class="omni-pill-btn" onclick="scrollToSection('section-resources')">
-                    <span>📚 Study Vault</span>
-                  </button>
+                <div class="ai-mode-toggle-white" role="tablist" aria-label="Search Mode">
+                  <button type="button" class="ai-mode-btn-w active" id="modeBtnChat" onclick="setTopAgentMode('chat')">Chat</button>
+                  <button type="button" class="ai-mode-btn-w" id="modeBtnTask" onclick="setTopAgentMode('task')">Task</button>
                 </div>
 
-                <div class="ai-omni-right">
-                  <select class="omni-model-select" id="topModelSelect" aria-label="AI Model">
-                    <option value="gemini-flash">Gemini 2.5 High</option>
-                    <option value="lumi-viva">Lumi Viva Tutor</option>
-                    <option value="lab-navigator">Campus Lab Router</option>
-                  </select>
-
-                  <button type="button" class="omni-mic-btn" onclick="startVoicePrompt()" title="Voice Prompt">
-                    🎙
-                  </button>
-
-                  <button type="submit" class="omni-send-btn" title="Execute">
-                    ↑
-                  </button>
-                </div>
+                <button type="button" class="omni-white-pill-btn" onclick="scrollToSection('section-resources')">
+                  <span>Study Vault</span>
+                </button>
               </div>
-            </form>
 
-            <!-- Chat | Task Segmented Mode Switcher (Exact Image 3 Pattern!) -->
-            <div class="ai-mode-toggle" role="tablist" aria-label="Agent Mode">
-              <button type="button" class="ai-mode-btn active" id="modeBtnChat" onclick="setTopAgentMode('chat')">Chat</button>
-              <button type="button" class="ai-mode-btn" id="modeBtnTask" onclick="setTopAgentMode('task')">Task</button>
-            </div>
+              <div class="ai-omni-right">
+                <select class="omni-white-model-select" id="topModelSelect" aria-label="Select Tutor">
+                  <option value="lumi">Lumi</option>
+                  <option value="campus-tutor">Campus Tutor</option>
+                </select>
 
-            <!-- Live Inline Response Drawer (Appears smoothly when user asks at top!) -->
-            <div class="top-ai-live-output" id="topAiLiveOutput" hidden>
-              <div class="talo-header">
-                <span id="taloBadge">✦ LUMI · GEMINI 2.5 RESPONSE</span>
-                <button type="button" onclick="document.getElementById('topAiLiveOutput').setAttribute('hidden','')">✕</button>
+                <button type="button" class="omni-white-mic-btn" onclick="startVoicePrompt()" title="Voice Search">
+                  🎙
+                </button>
+
+                <button type="submit" class="omni-white-send-btn" title="Search with Lumi">
+                  ↑
+                </button>
               </div>
-              <div class="talo-body" id="taloBody"></div>
             </div>
+          </form>
 
-            <!-- Clean Minimalist Quick-Start Suggestions List -->
-            <div class="ai-starter-list">
-              <button type="button" class="ai-starter-row" onclick="runTopStarter('c-cpp-java')">
-                <span class="starter-ico">⌘</span>
-                <span>Practise C, C++, Java, HTML/CSS or MATLAB in zero-install Free Cloud Compilers</span>
-              </button>
-              <button type="button" class="ai-starter-row" onclick="runTopStarter('anatomy')">
-                <span class="starter-ico">🫀</span>
-                <span>Inspect ultra-detailed 3D Human Cranial, Muscular &amp; Vascular Z-Anatomy Dissection</span>
-              </button>
-              <button type="button" class="ai-starter-row" onclick="runTopStarter('phys-chem')">
-                <span class="starter-ico">⚗️</span>
-                <span>Run interactive Ray-Optics Physics Bench &amp; Acid-Base Titration Chemistry Lab</span>
-              </button>
-              <button type="button" class="ai-starter-row" onclick="runTopStarter('book-slot')">
-                <span class="starter-ico">🪑</span>
-                <span>Find an unreserved campus lab computer for my 2:00 – 3:00 PM free hour</span>
-              </button>
+          <!-- Clean White Inline Response Card (Hidden until user submits a search) -->
+          <div class="top-ai-live-output-white" id="topAiLiveOutput" hidden>
+            <div class="talo-header-white">
+              <span id="taloBadge">✦ LUMI · CAMPUS TUTOR</span>
+              <button type="button" onclick="document.getElementById('topAiLiveOutput').setAttribute('hidden','')">✕</button>
             </div>
+            <div class="talo-body-white" id="taloBody"></div>
           </div>
         </div>
       </section>
@@ -442,135 +406,83 @@
       </section>
 
       <!-- ==================================================================
-           CHAPTER VII: ULTRA-REALISTIC 3D HUMAN ANATOMY GUIDE (Z-Anatomy / Image 4 Style!)
+           CHAPTER VII: FULL HUMAN BODY 3D ANATOMY & ORGAN SYSTEMS ATLAS
            ================================================================== -->
       <section class="chapter anatomy-chapter" id="section-anatomy" data-nav="section-anatomy">
         <div class="chapter-header reveal-up">
           <div class="chapter-kicker">
             <span class="roman-badge">CHAPTER VII</span>
             <span class="kicker-sep">/</span>
-            <span>MEDICAL &amp; BIOLOGY · COMPLETE 3D HUMAN DISSECTION ATLAS (Z-ANATOMY INSPIRED)</span>
+            <span>MEDICAL &amp; HUMAN BIOLOGY · FULL HUMAN BODY 3D ATLAS (HEAD TO TOE)</span>
           </div>
           <div class="chapter-title-row">
             <div>
-              <h2 class="chapter-title">Ultra-Detailed Human Anatomy &amp; Vascular Dissector</h2>
+              <h2 class="chapter-title">Complete Human Body 3D Anatomy &amp; Systems Guide</h2>
               <p class="chapter-desc">
-                Peel skin-to-muscle bisection planes, isolate arterial/venous/cranial-nerve trees, inspect Latin &amp; clinical Viva annotations, or launch the open-source <strong>Z-Anatomy 3D WebGL Atlas</strong> directly.
+                Explore the entire human body from <strong>Brain, Heart, Lungs, Liver, Stomach &amp; Kidneys</strong> to <strong>206 Bones, Upper/Lower Limb Muscles, Arteries, Veins &amp; Nerve Plexuses</strong>—or ask Lumi to explain any organ system.
               </p>
             </div>
             <div class="chapter-actions">
               <button class="btn-primary-kinetic" onclick="openZAnatomyModal()">
-                <span>Launch Full Z-Anatomy 3D WebGL</span>
+                <span>Full-Body Z-Anatomy 3D Reference</span>
                 <span class="arrow-glyph">↗</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Complete-Anatomy Dark Dissection Studio (Modeled directly after Image 4!) -->
         <div class="anatomy-dark-studio reveal-up" id="anatomyStudio">
           <div class="anat-topbar">
-            <div class="anat-mode-title">
-              <span class="anat-tag-icon">🏷</span>
-              <span>View Screen Mode: <strong>Complete Cranio-Cervical &amp; Thoracic Anatomy</strong></span>
+            <div class="anat-region-tabs" role="tablist" aria-label="Human Body Region">
+              <button class="anat-reg-btn active" onclick="setAnatomyRegion('fullbody', this)">Full Human Body (Head → Toe)</button>
+              <button class="anat-reg-btn" onclick="setAnatomyRegion('thorax_abdomen', this)">Thorax, Heart &amp; Viscera</button>
+              <button class="anat-reg-btn" onclick="setAnatomyRegion('head_neck', this)">Head, Brain &amp; Neck</button>
             </div>
+
             <div class="anat-layer-toggles" role="group" aria-label="Anatomical System Layers">
+              <button class="anat-layer-btn active" data-layer="organs" onclick="toggleAnatomyLayer('organs', this)">Vital Organs</button>
               <button class="anat-layer-btn active" data-layer="muscular" onclick="toggleAnatomyLayer('muscular', this)">Muscular</button>
-              <button class="anat-layer-btn active" data-layer="arterial" onclick="toggleAnatomyLayer('arterial', this)">Arterial (Red)</button>
-              <button class="anat-layer-btn active" data-layer="venous" onclick="toggleAnatomyLayer('venous', this)">Venous (Blue)</button>
-              <button class="anat-layer-btn active" data-layer="nervous" onclick="toggleAnatomyLayer('nervous', this)">Nerves (CN VII)</button>
-              <button class="anat-layer-btn active" data-layer="skeletal" onclick="toggleAnatomyLayer('skeletal', this)">Cranium Bone</button>
+              <button class="anat-layer-btn active" data-layer="skeletal" onclick="toggleAnatomyLayer('skeletal', this)">Skeletal</button>
+              <button class="anat-layer-btn active" data-layer="arterial" onclick="toggleAnatomyLayer('arterial', this)">Arterial</button>
+              <button class="anat-layer-btn active" data-layer="venous" onclick="toggleAnatomyLayer('venous', this)">Venous</button>
+              <button class="anat-layer-btn active" data-layer="nervous" onclick="toggleAnatomyLayer('nervous', this)">Nerves</button>
             </div>
           </div>
 
           <div class="anat-stage-grid">
-            <!-- Left Anatomical Callout Cards Column -->
-            <div class="anat-callouts-col left" id="anatLeftCallouts">
-              <button class="anat-label-card active" data-part="occipitofrontalis" onclick="inspectAnatomyPart('occipitofrontalis', this)">
-                <strong>Frontal Belly of Occipitofrontalis Muscle</strong>
-                <em>(Venter frontalis musculi occipitofrontalis)</em>
-              </button>
-              <button class="anat-label-card" data-part="orbicularis_oculi" onclick="inspectAnatomyPart('orbicularis_oculi', this)">
-                <strong>Orbital Part of Orbicularis Oculi Muscle</strong>
-                <em>(Pars orbitalis musculi orbicularis oculi)</em>
-              </button>
-              <button class="anat-label-card" data-part="nasalis" onclick="inspectAnatomyPart('nasalis', this)">
-                <strong>Transverse Part of Nasalis Muscle</strong>
-                <em>(Pars transversa musculi nasalis)</em>
-              </button>
-              <button class="anat-label-card" data-part="levator_labii" onclick="inspectAnatomyPart('levator_labii', this)">
-                <strong>Levator Labii Superioris Muscle</strong>
-                <em>(Musculus levator labii superioris)</em>
-              </button>
-              <button class="anat-label-card" data-part="orbicularis_oris" onclick="inspectAnatomyPart('orbicularis_oris', this)">
-                <strong>Labial Part of Orbicularis Oris Muscle</strong>
-                <em>(Pars labialis musculi orbicularis oris)</em>
-              </button>
-              <button class="anat-label-card" data-part="ext_carotid" onclick="inspectAnatomyPart('ext_carotid', this)">
-                <strong>External Carotid Artery</strong>
-                <em>(Arteria carotis externa)</em>
-              </button>
-              <button class="anat-label-card" data-part="sup_thyroid" onclick="inspectAnatomyPart('sup_thyroid', this)">
-                <strong>Superior Thyroid Artery</strong>
-                <em>(Arteria thyroidea superior)</em>
-              </button>
-            </div>
+            <!-- Left Callout Cards (Populated dynamically per Body Region!) -->
+            <div class="anat-callouts-col left" id="anatLeftCallouts"></div>
 
-            <!-- Center High-Detail Bisected Cranio-Cervical 3D Dissection Canvas -->
+            <!-- Center Full-Body / Regional Dissection Canvas -->
             <div class="anat-center-viewport">
-              <canvas id="anatomyDissectionCanvas" width="540" height="540"></canvas>
+              <canvas id="anatomyDissectionCanvas" width="520" height="580"></canvas>
 
               <div class="anat-controls-dock">
                 <label class="anat-slider-lbl">
-                  <span>Sagittal Dissection Split: <strong id="anatSplitVal">52%</strong></span>
-                  <input type="range" min="15" max="90" value="52" oninput="updateAnatomySplit(this.value)" />
+                  <span>Sagittal Dissection Split: <strong id="anatSplitVal">55%</strong></span>
+                  <input type="range" min="10" max="95" value="55" oninput="updateAnatomySplit(this.value)" />
                 </label>
                 <label class="anat-slider-lbl">
-                  <span>3D Head Yaw: <strong id="anatYawVal">0°</strong></span>
-                  <input type="range" min="-28" max="28" value="0" oninput="updateAnatomyYaw(this.value)" />
+                  <span>Body Rotation Yaw: <strong id="anatYawVal">0°</strong></span>
+                  <input type="range" min="-24" max="24" value="0" oninput="updateAnatomyYaw(this.value)" />
                 </label>
               </div>
             </div>
 
-            <!-- Right Anatomical Callout Cards Column -->
-            <div class="anat-callouts-col right" id="anatRightCallouts">
-              <button class="anat-label-card" data-part="temp_frontal" onclick="inspectAnatomyPart('temp_frontal', this)">
-                <strong>Frontal Branch of Superficial Temporal Artery</strong>
-                <em>(Ramus frontalis arteriae temporalis superficialis)</em>
-              </button>
-              <button class="anat-label-card" data-part="temp_parietal" onclick="inspectAnatomyPart('temp_parietal', this)">
-                <strong>Parietal Branch of Superficial Temporal Artery</strong>
-                <em>(Ramus parietalis arteriae temporalis superficialis)</em>
-              </button>
-              <button class="anat-label-card" data-part="sup_temporal" onclick="inspectAnatomyPart('sup_temporal', this)">
-                <strong>Superficial Temporal Artery &amp; Vein</strong>
-                <em>(Arteria temporalis superficialis)</em>
-              </button>
-              <button class="anat-label-card" data-part="trans_facial" onclick="inspectAnatomyPart('trans_facial', this)">
-                <strong>Transverse Facial Artery &amp; Parotid Duct</strong>
-                <em>(Arteria transversa faciei)</em>
-              </button>
-              <button class="anat-label-card" data-part="facial_artery" onclick="inspectAnatomyPart('facial_artery', this)">
-                <strong>Facial Artery &amp; Tortuous Course</strong>
-                <em>(Arteria facialis)</em>
-              </button>
-              <button class="anat-label-card" data-part="int_jugular" onclick="inspectAnatomyPart('int_jugular', this)">
-                <strong>Internal Jugular Vein &amp; Carotid Sheath</strong>
-                <em>(Vena jugularis interna)</em>
-              </button>
-              <button class="anat-label-card" data-part="scm_muscle" onclick="inspectAnatomyPart('scm_muscle', this)">
-                <strong>Sternocleidomastoid Muscle (Clavicular/Sternal)</strong>
-                <em>(Musculus sternocleidomastoideus)</em>
-              </button>
-            </div>
+            <!-- Right Callout Cards (Populated dynamically per Body Region!) -->
+            <div class="anat-callouts-col right" id="anatRightCallouts"></div>
           </div>
 
-          <!-- Clinical & Exam Viva Inspector Strip at Bottom of Dissection Studio -->
+          <!-- Interactive Lumi Full-Body Anatomy Explainer Bar -->
           <div class="anat-clinical-inspector" id="anatClinicalBar">
-            <div class="aci-badge">ANATOMY VIVA &amp; CLINICAL PEARL</div>
-            <div class="aci-content" id="aciContent">
-              <strong>Frontal Belly of Occipitofrontalis (Venter frontalis):</strong> Elevates eyebrows &amp; wrinkles forehead skin horizontally. <em>Origin:</em> Epicranial aponeurosis (galea aponeurotica) · <em>Innervation:</em> Temporal branches of Facial Nerve (CN VII) · <em>Blood Supply:</em> Supraorbital &amp; superficial temporal arteries.
+            <div class="aci-top-row">
+              <div class="aci-badge">LUMI FULL-BODY ANATOMY GUIDE</div>
+              <form class="anat-ask-form" onsubmit="handleAnatomyAskSubmit(event)">
+                <input type="text" id="anatAskInput" placeholder="Ask Lumi about any body organ, bone, muscle, nerve, or vessel (e.g. Heart chambers, Liver, Sciatic nerve, Femur)..." autocomplete="off" />
+                <button type="submit">Explain →</button>
+              </form>
             </div>
+            <div class="aci-content" id="aciContent"></div>
           </div>
         </div>
       </section>
@@ -981,65 +893,49 @@
       </section>
 
       <!-- ==================================================================
-           CHAPTER XI: LIQUID GLASS NOTES LENS (OLD STATIC BOT REMOVED —
-           OUR LIVING WEBGL LIQUID GLASS BOT FLIES IN, GROWS TO 122PX & REFRACTS TEXT LIVE!)
+           CHAPTER XI: LUMI OPTICAL NOTES LENS (CLEAN — NO BACKGROUND POPOVER!)
            ================================================================== -->
       <section class="chapter ai-orb-chapter" id="section-ai-orb" data-nav="section-ai-orb">
         <div class="chapter-header reveal-up">
           <div class="chapter-kicker">
             <span class="roman-badge">CHAPTER XI</span>
             <span class="kicker-sep">/</span>
-            <span>LIVE OPTICAL LIQUID-GLASS TEXT LENS · DRAG LUMI OVER ANY SENTENCE</span>
+            <span>INTERACTIVE STUDY LENS · MOVE LUMI OVER ANY SENTENCE</span>
           </div>
           <div class="chapter-title-row">
             <div>
-              <h2 class="chapter-title">Watch Lumi Take Over &amp; Refract Your Notes in Real Time</h2>
+              <h2 class="chapter-title">Watch Lumi Take Over &amp; Magnify Your Notes Live</h2>
               <p class="chapter-desc">
-                When you scroll here, Lumi hops out of its sidebar armchair, scales up into a full <strong>122 px optical Liquid Glass lens</strong>, and docks onto your manuscript. <strong>Move or drag Lumi across the text below</strong>—watch every underlying character bend and magnify live through the glass!
+                When you scroll here, Lumi hops out of its sidebar armchair, grows to full lens size, and docks onto your study sheet. <strong>Move or drag Lumi across the text below</strong>—watch every underlying word bend and magnify live!
               </p>
-            </div>
-            <div class="gemini-key-box">
-              <button class="gemini-connect-pill" onclick="toggleGeminiKeyPopover()" id="geminiStatusBtn">
-                <span class="gem-spark">✦</span>
-                <span id="geminiStatusText">Gemini AI Engine Ready (Configure Live API Key)</span>
-              </button>
-              <div class="gemini-popover" id="geminiPopover" hidden>
-                <label>Connect Google Gemini API Key (Optional — enables live `gemini-2.5-flash` streaming)</label>
-                <div class="gp-row">
-                  <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (leave blank for built-in Smart Tutor)" />
-                  <button onclick="saveGeminiKey()">Save</button>
-                </div>
-                <small>Stored only in browser session memory. Built-in Exam Simplifier &amp; Viva Tutor works immediately even without a key!</small>
-              </div>
             </div>
           </div>
         </div>
 
         <div class="orb-study-grid reveal-up">
-          <!-- LEFT: Manuscript Surface (NO duplicate static orb! The living WebGL Liquid Glass orb docks & glides right here!) -->
+          <!-- LEFT: Manuscript Surface -->
           <div class="manuscript-lens-card" id="manuscriptCard">
             <div class="ml-toolbar">
               <div class="ml-topic-pills">
                 <button class="ml-pill active" onclick="loadStudyPassage('matlab', this)">Fourier &amp; Eigen Notes</button>
                 <button class="ml-pill" onclick="loadStudyPassage('cpp', this)">C/C++ Pointers &amp; Memory</button>
-                <button class="ml-pill" onclick="loadStudyPassage('anatomy', this)">Cranial Nerve VII &amp; Carotid</button>
+                <button class="ml-pill" onclick="loadStudyPassage('anatomy', this)">Human Organ Systems</button>
                 <button class="ml-pill" onclick="loadStudyPassage('quantum', this)">Quantum Cryptography</button>
                 <button class="ml-pill" onclick="toggleCustomNotesPaste()">+ Paste My Notes</button>
               </div>
               <button class="ml-scan-btn" onclick="triggerOrbScanAnimation()">
-                <span>✦ Glide Liquid Glass Lens</span>
+                <span>✦ Glide Lumi Across Notes</span>
               </button>
             </div>
 
             <div class="custom-notes-drawer" id="customNotesDrawer" hidden>
               <textarea id="customNotesInput" rows="3" placeholder="Paste any dense lecture notes, theorem, or lab viva procedure here..."></textarea>
-              <button onclick="applyCustomNotes()">Refract &amp; Simplify with Lumi →</button>
+              <button onclick="applyCustomNotes()">Simplify with Lumi →</button>
             </div>
 
-            <!-- Reading Surface: Move pointer or drag Lumi anywhere inside here to refract live characters! -->
             <div class="manuscript-surface" id="manuscriptSurface" data-lumi-lens-zone="true">
               <div class="lens-hint-pill" id="lensTakeoverBadge">
-                ● Lumi Liquid-Glass Lens Active — Move cursor or drag Lumi across words to refract live!
+                ● Lumi Lens Active — Move cursor or drag Lumi across words to magnify live!
               </div>
               <svg class="constellation-svg" id="constellationSvg" viewBox="0 0 640 420" preserveAspectRatio="none"></svg>
               <div class="manuscript-paragraphs" id="manuscriptParagraphs"></div>
@@ -1051,14 +947,14 @@
             </div>
           </div>
 
-          <!-- RIGHT: Live AI Doubt & Viva Tutor Chat -->
+          <!-- RIGHT: Live Lumi & Campus Tutor Chat -->
           <div class="ai-tutor-panel">
             <div class="atp-header">
               <div class="atp-mascot-mini">
                 <span class="live-orb-indicator"></span>
                 <div>
-                  <h4>Lumi Exam Doubt &amp; Viva Solver</h4>
-                  <span id="tutorModelBadge">Gemini Hybrid Tutor · Context: Practical Lab Exam</span>
+                  <h4>Lumi · Campus Tutor</h4>
+                  <span id="tutorModelBadge">Lumi Study Engine · Practical Exam Prep</span>
                 </div>
               </div>
               <label class="upload-study-btn" title="Upload .txt / .md / .py / .m / .c / .java study file">
@@ -1069,21 +965,21 @@
 
             <div class="chat-stream" id="aiChatStream">
               <div class="chat-bubble assistant">
-                <div class="cb-meta">Lumi · Liquid Glass Tutor</div>
+                <div class="cb-meta">Lumi</div>
                 <div class="cb-text">
-                  Move me across the paragraphs on the left to inspect key phrases through my Liquid Glass lens—or ask me any viva doubt in <strong>C, C++, Java, HTML, MATLAB, SolidWorks, Physics, Chemistry, or Human Anatomy</strong>!
+                  Hi! I’m Lumi. Move me across your notes on the left to inspect key concepts—or ask me any doubt in <strong>C, C++, Java, HTML, MATLAB, SolidWorks, Physics, Chemistry, or Full-Body Human Anatomy</strong>!
                 </div>
               </div>
             </div>
 
             <div class="quick-prompt-chips">
               <button onclick="askLumiPreset('C vs C++ pointers, malloc vs new, and top 3 DSA Viva questions')">C / C++ Viva Top 3</button>
-              <button onclick="askLumiPreset('Branches of External Carotid Artery & Facial Nerve CN VII mnemonic')">Anatomy Mnemonic</button>
+              <button onclick="askLumiPreset('Explain Heart chambers, Systemic Circulation, Liver, Kidneys & Nervous System')">Full Body Systems</button>
               <button onclick="askLumiPreset('Why Phenolphthalein turns pink at pH 8.2 in HCl vs NaOH titration')">Titration Viva</button>
             </div>
 
             <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
-              <input type="text" id="chatUserPrompt" placeholder="Ask any exam doubt or paste a tricky formula..." autocomplete="off" />
+              <input type="text" id="chatUserPrompt" placeholder="Ask Lumi any exam doubt or paste a tricky formula..." autocomplete="off" />
               <button type="submit" id="chatSendBtn">Ask ↗</button>
             </form>
           </div>
