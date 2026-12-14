@@ -1,215 +1,97 @@
 /* ==========================================================================
-   SHIFTLAB ’26 — FULL INTERACTIVE APPLICATION ENGINE (V2)
+   SHIFTLAB ’26 — FULL INTERACTIVE APPLICATION ENGINE (V3)
    - Top Gemini-Style AI Agent Omnibox (Chat | Task modes + Voice + File Upload)
-   - Multi-Stream Curriculum Index (Engineering, Medical, Pure Sciences, Architecture)
-   - Complete 3D Cranio-Cervical & Vascular Z-Anatomy Dissection Studio
+   - Redesigned 1-Hr Lab Slots (Smart Timetable Sync, Lecture Conflict Guard,
+     Software & Hardware Verification, Live Seat Holding + 10m Timer + QR, Micro-Navigation)
+   - Complete 3D Full-Body & Cranio-Cervical Z-Anatomy Dissection Studio
    - Interactive Physics (Ray Optics / CRO / Projectile) & Chemistry Titration Labs
    - Curated Study Resources Vault (8 Instant Revision & Viva Packs)
-   - 1-Hour Campus Lab Slot & Workstation Matrix (Problem Statement 4)
    - 8-Suite Free Cloud Compiler (C, C++23, Java 25, Live HTML/CSS/JS, MATLAB, SolidWorks, Python, Verilog)
    ========================================================================== */
 
-// --------------------------------------------------------------------------
-// 1. CURRICULUM TREE DATA
-// --------------------------------------------------------------------------
-const CURRICULUM_DATA = {
-  engineering: {
-    label: "Engineering",
-    years: {
-      1: {
-        title: "1st Year (Sem I & II)",
-        subjects: [
-          { name: "C Programming — GCC 14", sw: "c", tag: "C", target: "section-matlab", save: "Zero Local Compiler Setup" },
-          { name: "Engg. Maths — MATLAB", sw: "matlab", tag: "MATLAB", target: "section-matlab", save: "Saves ₹68,000/yr License" },
-          { name: "CAED Drawing — SolidWorks", sw: "solidworks", tag: "SolidWorks", target: "section-solidworks", save: "Saves ₹1,20,000/yr CAD Suite" },
-          { name: "Web Front-End — HTML/CSS", sw: "html", tag: "HTML5", target: "section-matlab", save: "Live Split-Pane Browser IDE" }
-        ]
-      },
-      2: {
-        title: "2nd Year (Sem III & IV)",
-        subjects: [
-          { name: "DSA & STL — C++ 23", sw: "cpp", tag: "C++", target: "section-matlab", save: "Graph & Memory Visualizer" },
-          { name: "OOP & Threads — Java 25", sw: "java", tag: "Java", target: "section-matlab", save: "Zero JDK Path Headaches" },
-          { name: "Digital Design — Vivado HDL", sw: "vivado", tag: "Verilog", target: "section-matlab", save: "Saves 42 GB Vivado Install" }
-        ]
-      },
-      3: {
-        title: "3rd Year (Sem V & VI)",
-        subjects: [
-          { name: "Deep Learning — Python GPU", sw: "python", tag: "PyTorch", target: "section-matlab", save: "Free Cloud Tensor Sandbox" },
-          { name: "Control Systems — MATLAB", sw: "matlab", tag: "Simulink", target: "section-matlab", save: "ODE45 & Eigen Live Plotter" },
-          { name: "Machine CAD — SolidWorks", sw: "solidworks", tag: "3D CAD", target: "section-solidworks", save: "Browser Parametric Kernel" }
-        ]
-      },
-      4: {
-        title: "4th Year (Sem VII & VIII)",
-        subjects: [
-          { name: "Full-Stack Web — HTML/JS", sw: "html", tag: "Web", target: "section-matlab", save: "Instant Live DOM Preview" },
-          { name: "System Design — Java/C++", sw: "cpp", tag: "C++/Java", target: "section-matlab", save: "Pre-loaded Viva Templates" }
-        ]
-      }
-    }
-  },
-  medical: {
-    label: "Medical & Bio",
-    years: {
-      1: {
-        title: "Phase I (Gross Anatomy)",
-        subjects: [
-          { name: "Head & Neck 3D — Z-Anatomy", sw: "c", tag: "3D Atlas", target: "section-anatomy", save: "Saves Paid Complete Anatomy App" },
-          { name: "Cranial Nerves & Carotid", sw: "c", tag: "CN VII", target: "section-anatomy", save: "Interactive Sagittal Bisection" }
-        ]
-      },
-      2: {
-        title: "Phase II (Para-Clinical)",
-        subjects: [
-          { name: "Acid-Base pH — Chem Bench", sw: "python", tag: "Titration", target: "section-sci-labs", save: "Virtual Volumetric Glassware" },
-          { name: "Biostats & Trials — Python/R", sw: "python", tag: "Biostats", target: "section-resources", save: "Saves ₹54,000/yr SPSS" }
-        ]
-      },
-      3: {
-        title: "Clinical Viva & Diagnostics",
-        subjects: [
-          { name: "Vascular & Nerve Pearls", sw: "python", tag: "Clinical", target: "section-anatomy", save: "High-Yield Practical Flashcards" }
-        ]
-      }
-    }
-  },
-  sciences: {
-    label: "Pure Sciences",
-    years: {
-      1: {
-        title: "Physics Practical Bench",
-        subjects: [
-          { name: "Ray Optics & Convex Lens", sw: "matlab", tag: "Optics", target: "section-sci-labs", save: "Virtual Optical Bench" },
-          { name: "CRO Lissajous & RLC Wave", sw: "matlab", tag: "CRO", target: "section-sci-labs", save: "Live Dual-Channel Oscilloscope" }
-        ]
-      },
-      2: {
-        title: "Chemistry Practical Bench",
-        subjects: [
-          { name: "Volumetric pH Titration", sw: "python", tag: "ChemLab", target: "section-sci-labs", save: "3 Indicators + Equivalence Plot" }
-        ]
-      },
-      3: {
-        title: "Human Biology & Z-Anatomy",
-        subjects: [
-          { name: "3D Muscular & Arterial Atlas", sw: "python", tag: "Biology", target: "section-anatomy", save: "Open Z-Anatomy Dissector" }
-        ]
-      }
-    }
-  },
-  architecture: {
-    label: "Architecture",
-    years: {
-      1: {
-        title: "Studio 1 (Orthographic)",
-        subjects: [
-          { name: "1st-Angle Solids — SolidWorks", sw: "solidworks", tag: "Iso CAD", target: "section-solidworks", save: "Saves ₹1,10,000/yr CAD Suite" }
-        ]
-      },
-      2: {
-        title: "Studio 2 (Parametric)",
-        subjects: [
-          { name: "Exploded Assemblies — 3D", sw: "solidworks", tag: "3D Mesh", target: "section-solidworks", save: "Zero GPU Required" }
-        ]
-      }
-    }
-  }
-};
-
-let activePathway = { stream: "engineering", year: 1, software: "matlab" };
 let topAgentMode = "chat"; // "chat" | "task"
 
-function renderSubjectTree(streamKey, yearNum) {
-  const ul = document.getElementById(`subjects-${streamKey}`);
-  if (!ul) return;
-  const yrObj = CURRICULUM_DATA[streamKey]?.years[yearNum];
-  if (!yrObj) return;
-
-  ul.innerHTML = yrObj.subjects.map((subj, idx) => `
-    <li>
-      <button class="subject-item-btn ${idx === 0 && streamKey === activePathway.stream ? 'selected' : ''}"
-              onclick="selectSubject('${streamKey}', ${yearNum}, ${idx}, this)">
-        <span>${subj.name}</span>
-        <span class="subj-sw-tag">${subj.tag}</span>
-      </button>
-    </li>
-  `).join("");
-}
-
-function toggleCourseMenu(streamKey, fallbackSection, btnEl) {
-  const drawer = document.getElementById(`drawer-${streamKey}`);
-  const group = document.getElementById(`navGroup-${streamKey}`);
-  if (!drawer || !group) return;
-  const isHidden = drawer.hasAttribute("hidden");
-
-  ["engineering", "medical", "sciences", "architecture"].forEach(k => {
-    const d = document.getElementById(`drawer-${k}`);
-    const g = document.getElementById(`navGroup-${k}`);
-    if (d && k !== streamKey) {
-      d.setAttribute("hidden", "");
-      g?.classList.remove("expanded");
-    }
+function switchMainView(sectionId, btnEl) {
+  closeCompilerPage();
+  const target = document.getElementById(sectionId);
+  if (!target) return;
+  document.querySelectorAll("main.editions-canvas > section.chapter").forEach(sec => {
+    const isTarget = sec.id === sectionId;
+    sec.toggleAttribute("hidden", !isTarget);
+    sec.classList.toggle("active-view", isTarget);
   });
-
-  if (isHidden) {
-    drawer.removeAttribute("hidden");
-    group.classList.add("expanded");
-  }
-
+  document.body.setAttribute("data-active-view", sectionId);
+  window.lumiAgentAPI?.syncViewMode?.(sectionId);
+  const group = btnEl?.closest(".nav-group") || document.querySelector(`.roman-nav .nav-group[data-section="${sectionId}"]`);
   setActiveNavGroup(group);
-  selectYear(streamKey, 1, drawer.querySelector(".year-chip"));
-  scrollToSection(fallbackSection);
-}
-
-function selectYear(streamKey, yearNum, chipEl) {
-  const drawer = document.getElementById(`drawer-${streamKey}`);
-  if (drawer && chipEl) {
-    drawer.querySelectorAll(".year-chip").forEach(c => c.classList.remove("active"));
-    chipEl.classList.add("active");
+  if (sectionId === "section-home") {
+    clearFeatureSpotlights();
+    document.body.classList.remove("in-fuzzy-footer");
   }
-  activePathway.stream = streamKey;
-  activePathway.year = yearNum;
-  renderSubjectTree(streamKey, yearNum);
-
-  const firstSubj = CURRICULUM_DATA[streamKey]?.years[yearNum]?.subjects[0];
-  if (firstSubj) updatePathwayRibbon(streamKey, yearNum, firstSubj);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function selectSubject(streamKey, yearNum, subjIdx, btnEl) {
-  document.querySelectorAll(".subject-item-btn").forEach(b => b.classList.remove("selected"));
-  btnEl.classList.add("selected");
+const FEATURE_TARGET_MAP = {
+  timetable: "timetableSyncCard",
+  conflict: "conflictGuardCard",
+  software: "softwareVerifyCard",
+  holding: "liveTicketCard",
+  navigation: "microNavCard"
+};
 
-  const subj = CURRICULUM_DATA[streamKey].years[yearNum].subjects[subjIdx];
-  activePathway = { stream: streamKey, year: yearNum, software: subj.sw };
-  updatePathwayRibbon(streamKey, yearNum, subj);
-  scrollToSection(subj.target);
+function clearFeatureSpotlights() {
+  Object.values(FEATURE_TARGET_MAP).forEach(id => {
+    document.getElementById(id)?.classList.remove("feature-spotlight");
+  });
+  document.getElementById("ticketReleasedCard")?.classList.remove("feature-spotlight");
 }
 
-function updatePathwayRibbon(streamKey, yearNum, subj) {
-  const streamObj = CURRICULUM_DATA[streamKey];
-  const yrObj = streamObj.years[yearNum];
-  document.getElementById("crumbStream").textContent = streamObj.label;
-  document.getElementById("crumbYear").textContent = yrObj.title;
-  document.getElementById("crumbSubject").textContent = subj.name;
-  document.getElementById("crumbLicenseInfo").textContent = subj.save;
-  const btn = document.getElementById("crumbLaunchBtn");
-  btn.onclick = () => {
-    if (subj.target === "section-anatomy" || subj.target === "section-sci-labs") {
-      scrollToSection(subj.target);
-    } else {
-      openCompilerPage(subj.sw);
-    }
-  };
-  btn.textContent = (subj.target === "section-anatomy" || subj.target === "section-sci-labs")
-    ? `Jump to ${subj.tag} Simulator ↓`
-    : `Open Free ${subj.tag} Compiler ↗`;
+function focusLabFeature(featureKey, btnEl) {
+  closeCompilerPage();
+  clearFeatureSpotlights();
+
+  const group = btnEl?.closest(".nav-group") || (featureKey === "all"
+    ? document.getElementById("navAllSlots")
+    : document.getElementById(`navFeat-${featureKey}`));
+
+  // Ensure the 1-Hr Lab Slots view is visible first
+  const slotsSec = document.getElementById("section-slots");
+  if (slotsSec && slotsSec.hasAttribute("hidden")) {
+    toggleSunriseChat(false);
+    document.querySelectorAll("main.editions-canvas > section.chapter").forEach(sec => {
+      const isSlots = sec.id === "section-slots";
+      sec.toggleAttribute("hidden", !isSlots);
+      sec.classList.toggle("active-view", isSlots);
+    });
+    document.body.setAttribute("data-active-view", "section-slots");
+  }
+  window.lumiAgentAPI?.syncViewMode?.("section-slots");
+  setActiveNavGroup(group);
+
+  if (featureKey === "all") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  let targetId = FEATURE_TARGET_MAP[featureKey];
+  if (featureKey === "holding" && !slotState.activeReservation) {
+    targetId = "ticketReleasedCard";
+  }
+  const el = document.getElementById(targetId);
+  if (!el) return;
+
+  el.classList.add("feature-spotlight");
+  const rect = el.getBoundingClientRect();
+  if (rect.top < 70 || rect.bottom > window.innerHeight - 12) {
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (featureKey === "software") {
+    setTimeout(() => document.getElementById("labSoftwareSearch")?.focus({ preventScroll: true }), 120);
+  }
 }
 
 function handleNavClick(key, sectionId, btnEl) {
-  setActiveNavGroup(btnEl?.closest(".nav-group"));
-  scrollToSection(sectionId);
+  switchMainView(sectionId, btnEl);
 }
 
 function setActiveNavGroup(groupEl) {
@@ -219,7 +101,7 @@ function setActiveNavGroup(groupEl) {
 }
 
 function scrollToSection(id) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  switchMainView(id);
 }
 
 // --------------------------------------------------------------------------
@@ -232,8 +114,8 @@ function setTopAgentMode(mode) {
   const inp = document.getElementById("topAiPromptInput");
   if (inp) {
     inp.placeholder = mode === "task"
-      ? "Task Mode — e.g., 'Open C++ compiler', 'Show full-body anatomy', 'Run chemistry titration', 'Book 2 PM PC'..."
-      : "Ask Lumi — search any subject, run C/C++/Java/MATLAB, explore full-body anatomy, or book a 2 PM lab PC...";
+      ? "Task Mode — e.g., 'Open C++ compiler', 'Show full-body anatomy', 'Run chemistry titration', 'Reserve 1–2 PM lab slot'..."
+      : "Ask Lumi — run C/C++/Java/MATLAB, explore full-body anatomy, open Physics & Chem labs, or reserve a 1–2 PM lab slot...";
   }
 }
 
@@ -301,7 +183,7 @@ async function executeTopPrompt(q) {
       return;
     }
     if (low.includes("book") || low.includes("reserve") || low.includes("pc") || low.includes("slot")) {
-      body.innerHTML = "Filtering <strong>2:00 – 3:00 PM lecture-free campus lab PCs</strong>...";
+      body.innerHTML = "Filtering <strong>1:00 – 2:00 PM lecture-free verified campus labs</strong>...";
       prefillSlotAndScroll("matlab");
       return;
     }
@@ -315,27 +197,24 @@ async function executeTopPrompt(q) {
   }, 240);
 }
 
-// Hero Quick Router
-function syncHeroSoftware(val) { activePathway.software = val; }
-function launchSelectedHeroCompiler() {
-  const sw = document.getElementById("heroSoftwareSelect").value;
-  if (sw === "biomed") scrollToSection("section-anatomy");
-  else openCompilerPage(sw);
-}
-function reserveFromHero() {
-  let sw = document.getElementById("heroSoftwareSelect").value;
-  if (["c", "java", "html"].includes(sw)) sw = "cpp";
-  if (!["matlab", "solidworks", "cpp", "python", "vivado"].includes(sw)) sw = "matlab";
-  prefillSlotAndScroll(sw);
-}
 function prefillSlotAndScroll(sw) {
-  const pill = document.querySelector(`#slotSoftwarePills .sf-pill[data-sw="${sw}"]`) || document.querySelector("#slotSoftwarePills .sf-pill");
-  if (pill) filterCampusLabs(pill.getAttribute("data-sw"), pill);
+  const map = {
+    matlab: "MATLAB (R2023b)",
+    solidworks: "SolidWorks 2026",
+    cpp: "C/C++ (GCC 14)",
+    c: "C/C++ (GCC 14)",
+    python: "Python + PyTorch",
+    vivado: "Xilinx Vivado"
+  };
+  const label = map[sw] || sw || "MATLAB (R2023b)";
+  const chip = document.querySelector(`#swQuickRow .sw-chip[data-sw="${label}"]`);
+  selectSoftwarePackage(label, chip);
+  setActiveNavGroup(document.querySelector('.roman-nav .nav-group[data-section="section-slots"]'));
   scrollToSection("section-slots");
 }
 
 // --------------------------------------------------------------------------
-// 3. SCROLL CHOREOGRAPHY & SIDEBAR SCROLL-SPY
+// 3. SCROLL CHOREOGRAPHY & SIDEBAR SCROLL-SPY (1-HR LAB SLOTS DEFAULT ACTIVE)
 // --------------------------------------------------------------------------
 function initScrollChoreography() {
   const revealEls = document.querySelectorAll(".reveal-up");
@@ -344,7 +223,8 @@ function initScrollChoreography() {
   }, { threshold: 0.1 });
   revealEls.forEach(el => io.observe(el));
 
-  const sections = document.querySelectorAll("section.chapter[data-nav]");
+  // Observe main hub sections (exclude top search bar so 1-Hr Lab Slots stays active by default at top)
+  const sections = document.querySelectorAll("section.chapter[data-nav]:not(#section-ai-top)");
   const spy = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
@@ -353,7 +233,7 @@ function initScrollChoreography() {
         if (match) setActiveNavGroup(match);
       }
     });
-  }, { rootMargin: "-26% 0px -54% 0px" });
+  }, { rootMargin: "-22% 0px -56% 0px" });
   sections.forEach(s => spy.observe(s));
 
   window.addEventListener("scroll", () => {
@@ -1472,363 +1352,820 @@ function sendResourceToLens(resId) {
 }
 
 // --------------------------------------------------------------------------
-// 7. HERO, MATLAB 3D SURFACE & SOLIDWORKS 3D CAD VIEWPORTS
+// 7. 1-HR LAB SLOTS — 5 CORE FEATURES ENGINE
+//    (1) Smart Timetable Sync
+//    (2) Lecture Conflict Guard
+//    (3) Software & Hardware Verification + Live Availability List
+//    (4) Live Seat Holding + 10-Min Circular Auto-Release Timer + QR Pass
+//    (5) Indoor Micro-Navigation Floor Plan + Walk / Extend / Cancel Actions
 // --------------------------------------------------------------------------
-function initHeroStage() {
-  const canvas = document.getElementById("heroAmbientCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  let t = 0;
-
-  const tiltWrap = document.getElementById("heroTiltStage");
-  const cardInner = tiltWrap?.querySelector(".stage-backdrop-canvas-wrap");
-  if (tiltWrap && cardInner) {
-    tiltWrap.addEventListener("mousemove", (e) => {
-      const r = tiltWrap.getBoundingClientRect();
-      const nx = (e.clientX - r.left) / r.width - 0.5;
-      const ny = (e.clientY - r.top) / r.height - 0.5;
-      cardInner.style.transform = `rotateY(${nx * 6}deg) rotateX(${-ny * 6}deg)`;
-    });
-    tiltWrap.addEventListener("mouseleave", () => { cardInner.style.transform = "rotateY(0deg) rotateX(0deg)"; });
-  }
-
-  function drawHero() {
-    const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    ctx.save();
-    ctx.translate(w * 0.5, h * 0.5);
-    for (let i = 1; i <= 4; i++) {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, i * 60, i * 35, t * 0.08 + i * 0.3, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(20, 20, 19, ${0.07 - i * 0.011})`;
-      ctx.stroke();
-    }
-    ctx.beginPath();
-    for (let a = 0; a <= Math.PI * 2; a += 0.06) {
-      const rad = 112 + Math.sin(a * 4 + t * 1.7) * 20 + Math.cos(a * 3 - t) * 13;
-      const x = Math.cos(a) * rad, y = Math.sin(a) * rad * 0.64;
-      a === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-    }
-    ctx.closePath();
-    ctx.strokeStyle = "rgba(232, 93, 42, 0.34)";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
-    t += 0.018;
-    requestAnimationFrame(drawHero);
-  }
-  drawHero();
-}
-
-const matlabState = { freq: 2.4, damp: 0.18, cmap: "turbo", yaw: 0.68, pitch: 0.56, dragging: false, lastX: 0, lastY: 0, phase: 0 };
-
-function sampleColormap(norm, scheme) {
-  const t = Math.max(0, Math.min(1, norm));
-  if (scheme === "parula") return `rgb(${Math.round(53 + t * 195)},${Math.round(42 + Math.sin(t * Math.PI * 0.85) * 185)},${Math.round(135 + (1 - t) * 95 - t * 65)})`;
-  if (scheme === "coral") return `rgb(${Math.round(65 + t * 185)},${Math.round(35 + t * 145)},${Math.round(75 + (1 - t) * 85)})`;
-  const r = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(t - 0.72) * 3.1)));
-  const g = Math.round(255 * Math.min(1, Math.max(0, 1.4 - Math.abs(t - 0.48) * 2.8)));
-  const b = Math.round(255 * Math.min(1, Math.max(0, 1.5 - Math.abs(t - 0.22) * 3.2)));
-  return `rgb(${r},${g},${b})`;
-}
-
-function updateMatlabParams(freq, damp) {
-  if (freq !== null) { matlabState.freq = parseFloat(freq); document.getElementById("freqVal").textContent = matlabState.freq.toFixed(1); }
-  if (damp !== null) { matlabState.damp = parseFloat(damp); document.getElementById("dampVal").textContent = matlabState.damp.toFixed(2); }
-}
-
-function setMatlabColormap(name, btn) {
-  matlabState.cmap = name;
-  document.getElementById("hudCmapName").textContent = name.charAt(0).toUpperCase() + name.slice(1);
-  document.querySelectorAll(".cmap-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-}
-
-function initMatlabCanvas() {
-  const canvas = document.getElementById("matlabSurfaceCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-
-  canvas.addEventListener("mousedown", (e) => { matlabState.dragging = true; matlabState.lastX = e.clientX; matlabState.lastY = e.clientY; });
-  window.addEventListener("mouseup", () => { matlabState.dragging = false; });
-  window.addEventListener("mousemove", (e) => {
-    if (!matlabState.dragging) return;
-    matlabState.yaw += (e.clientX - matlabState.lastX) * 0.009;
-    matlabState.pitch = Math.max(0.2, Math.min(1.2, matlabState.pitch + (e.clientY - matlabState.lastY) * 0.007));
-    matlabState.lastX = e.clientX; matlabState.lastY = e.clientY;
-  });
-
-  const N = 25;
-  function project3D(x, y, z, w, h) {
-    const cy = Math.cos(matlabState.yaw), sy = Math.sin(matlabState.yaw);
-    const cp = Math.cos(matlabState.pitch), sp = Math.sin(matlabState.pitch);
-    const rx = x * cy - y * sy, ry = x * sy + y * cy;
-    const py = ry * sp - z * cp, depth = ry * cp + z * sp;
-    const scale = 290 / (depth + 16);
-    return { sx: w * 0.5 + rx * scale, sy: h * 0.55 + py * scale * 0.72, depth, z };
-  }
-
-  function renderSurface() {
-    const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-    const pts = [];
-    let peakZ = -99;
-    for (let i = 0; i <= N; i++) {
-      pts[i] = [];
-      const x = ((i / N) - 0.5) * 9.5;
-      for (let j = 0; j <= N; j++) {
-        const y = ((j / N) - 0.5) * 9.5;
-        const r = Math.sqrt(x * x + y * y) + 0.0001;
-        const z = Math.cos(matlabState.freq * r - matlabState.phase) * Math.exp(-matlabState.damp * r) * 2.5;
-        if (z > peakZ) peakZ = z;
-        pts[i][j] = project3D(x, y, z, w, h);
-      }
-    }
-    const quads = [];
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        const p0 = pts[i][j], p1 = pts[i + 1][j], p2 = pts[i + 1][j + 1], p3 = pts[i][j + 1];
-        quads.push({ p0, p1, p2, p3, avgDepth: (p0.depth + p1.depth + p2.depth + p3.depth) * 0.25, avgZ: (p0.z + p1.z + p2.z + p3.z) * 0.25 });
-      }
-    }
-    quads.sort((a, b) => b.avgDepth - a.avgDepth);
-    for (const q of quads) {
-      ctx.beginPath();
-      ctx.moveTo(q.p0.sx, q.p0.sy); ctx.lineTo(q.p1.sx, q.p1.sy); ctx.lineTo(q.p2.sx, q.p2.sy); ctx.lineTo(q.p3.sx, q.p3.sy);
-      ctx.closePath();
-      ctx.fillStyle = sampleColormap((q.avgZ + 2.2) / 4.6, matlabState.cmap);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(20, 20, 19, 0.15)";
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
-    }
-    if (!matlabState.dragging) { matlabState.phase += 0.03; matlabState.yaw += 0.002; }
-    const hudZ = document.getElementById("hudPeakZ");
-    if (hudZ) hudZ.textContent = (peakZ / 2.5).toFixed(3);
-    requestAnimationFrame(renderSurface);
-  }
-  renderSurface();
-}
-
-const cadState = { yaw: 0.64, pitch: 0.46, targetYaw: 0.64, targetPitch: 0.46, explode: 0.22, outerR: 60, wireOnly: false, dragging: false, lx: 0, ly: 0 };
-function setCadCamera(mode, btn) {
-  document.querySelectorAll(".cad-vbtn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-  if (mode === "iso") { cadState.targetYaw = 0.64; cadState.targetPitch = 0.46; }
-  if (mode === "front") { cadState.targetYaw = 0; cadState.targetPitch = 0; }
-  if (mode === "top") { cadState.targetYaw = 0; cadState.targetPitch = 1.55; }
-  if (mode === "side") { cadState.targetYaw = 1.57; cadState.targetPitch = 0; }
-}
-function updateCadExplode(val) { cadState.explode = parseFloat(val) / 100; document.getElementById("explodeVal").textContent = `${val}%`; }
-function updateCadRadius(val) {
-  cadState.outerR = parseFloat(val);
-  document.getElementById("radiusVal").textContent = `${val} mm`;
-  document.getElementById("cadDimOverlay").textContent = `Ø${val * 2} mm · Pitch Ø${Math.round(cadState.outerR * 1.4)} mm · 4×M10 Thru`;
-}
-function toggleCadWireframe() {
-  cadState.wireOnly = !cadState.wireOnly;
-  document.getElementById("wireToggleBtn").textContent = cadState.wireOnly ? "Mode: Blueprint Hidden-Line" : "Mode: Shaded + Edges";
-}
-
-function initSolidworksCanvas() {
-  const canvas = document.getElementById("solidworksCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-
-  canvas.addEventListener("mousedown", (e) => { cadState.dragging = true; cadState.lx = e.clientX; cadState.ly = e.clientY; });
-  window.addEventListener("mouseup", () => { cadState.dragging = false; });
-  window.addEventListener("mousemove", (e) => {
-    if (!cadState.dragging) return;
-    cadState.targetYaw += (e.clientX - cadState.lx) * 0.01;
-    cadState.targetPitch = Math.max(-1.5, Math.min(1.55, cadState.targetPitch + (e.clientY - cadState.ly) * 0.01));
-    cadState.lx = e.clientX; cadState.ly = e.clientY;
-  });
-
-  function projCad(x, y, z, w, h) {
-    const cy = Math.cos(cadState.yaw), sy = Math.sin(cadState.yaw);
-    const cp = Math.cos(cadState.pitch), sp = Math.sin(cadState.pitch);
-    const rx = x * cy - z * sy, rz = x * sy + z * cy;
-    const ry = y * cp - rz * sp, depth = y * sp + rz * cp;
-    return { sx: w * 0.5 + rx * 1.95, sy: h * 0.52 - ry * 1.95, depth };
-  }
-
-  function addCyl(faces, rOut, rIn, z0, z1, segs, fillBase, cx = 0, cy = 0) {
-    for (let i = 0; i < segs; i++) {
-      const a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
-      const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-      faces.push({ verts: [[cx + c0 * rOut, cy + s0 * rOut, z0], [cx + c1 * rOut, cy + s1 * rOut, z0], [cx + c1 * rOut, cy + s1 * rOut, z1], [cx + c0 * rOut, cy + s0 * rOut, z1]], fill: fillBase, shade: 0.78 + 0.22 * c0 });
-      faces.push({ verts: [[cx + c0 * rIn, cy + s0 * rIn, z1], [cx + c1 * rIn, cy + s1 * rIn, z1], [cx + c1 * rOut, cy + s1 * rOut, z1], [cx + c0 * rOut, cy + s0 * rOut, z1]], fill: fillBase, shade: 0.96 });
-      faces.push({ verts: [[cx + c0 * rIn, cy + s0 * rIn, z0], [cx + c1 * rIn, cy + s1 * rIn, z0], [cx + c1 * rOut, cy + s1 * rOut, z0], [cx + c0 * rOut, cy + s0 * rOut, z0]], fill: fillBase, shade: 0.68 });
-    }
-  }
-
-  function renderCad() {
-    cadState.yaw += (cadState.targetYaw - cadState.yaw) * 0.12;
-    cadState.pitch += (cadState.targetPitch - cadState.pitch) * 0.12;
-    const w = canvas.width, h = canvas.height;
-    ctx.clearRect(0, 0, w, h);
-
-    ctx.save(); ctx.setLineDash([6, 6]); ctx.strokeStyle = "rgba(122, 165, 255, 0.25)";
-    ctx.beginPath(); ctx.moveTo(30, h * 0.52); ctx.lineTo(w - 30, h * 0.52); ctx.moveTo(w * 0.5, 24); ctx.lineTo(w * 0.5, h - 24); ctx.stroke(); ctx.restore();
-
-    const faces = [], R = cadState.outerR, ex = cadState.explode * 68;
-    addCyl(faces, R, 20, -14 - ex * 0.35, 6 - ex * 0.35, 22, [72, 134, 245]);
-    addCyl(faces, 31, 18, -42 - ex * 0.45, -14 - ex * 0.35, 18, [56, 108, 214]);
-    addCyl(faces, R * 0.64, 20, 12 + ex * 0.75, 24 + ex * 0.75, 20, [235, 132, 74]);
-    for (let b = 0; b < 4; b++) {
-      const ba = (b / 4) * Math.PI * 2 + Math.PI * 0.25;
-      addCyl(faces, 6.5, 0, 22 + ex * 1.35, 44 + ex * 1.35, 6, [188, 206, 240], Math.cos(ba) * R * 0.68, Math.sin(ba) * R * 0.68);
-    }
-
-    const projected = faces.map(f => {
-      const pverts = f.verts.map(v => projCad(v[0], v[1], v[2], w, h));
-      return { ...f, pverts, avgD: pverts.reduce((s, p) => s + p.depth, 0) / pverts.length };
-    }).sort((a, b) => a.avgD - b.avgD);
-
-    for (const pf of projected) {
-      ctx.beginPath();
-      pf.pverts.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy));
-      ctx.closePath();
-      if (!cadState.wireOnly) {
-        const [r, g, b] = pf.fill;
-        ctx.fillStyle = `rgba(${Math.round(r * pf.shade)}, ${Math.round(g * pf.shade)}, ${Math.round(b * pf.shade)}, 0.92)`;
-      } else {
-        ctx.fillStyle = "rgba(14, 19, 31, 0.45)";
-      }
-      ctx.fill();
-      ctx.strokeStyle = cadState.wireOnly ? "rgba(130, 185, 255, 0.85)" : "rgba(215, 232, 255, 0.42)";
-      ctx.lineWidth = cadState.wireOnly ? 1.1 : 0.7;
-      ctx.stroke();
-    }
-    requestAnimationFrame(renderCad);
-  }
-  renderCad();
-}
-
-// --------------------------------------------------------------------------
-// 8. PROBLEM STATEMENT 4: 1-HOUR CAMPUS LAB FINDER & LIVE SEAT PICKER
-// --------------------------------------------------------------------------
-const CAMPUS_LABS = [
-  { id: "lab-304", name: "AIML & Computation Lab 304", building: "BSN BLOCK · 3RD FLOOR · 2 MIN WALK", walk: "2 min walk", software: ["matlab", "cpp", "python"], freeCount: 14, blockedAt: ["13:00 – 14:00"], lectureNote: "Reserved 1–2 PM: 5th Sem Deep Learning Lab", busySeats: [2, 5, 9, 14] },
-  { id: "lab-108", name: "CAED & Parametric Studio 108", building: "MECH BLOCK · 1ST FLOOR · 3 MIN WALK", walk: "3 min walk", software: ["solidworks", "matlab", "cpp"], freeCount: 11, blockedAt: ["3:00 – 4:00 PM"], lectureNote: "Reserved 3–4 PM: 1st Yr CAED Section B Lecture", busySeats: [1, 3, 4, 8, 11, 15, 16] },
-  { id: "lab-202", name: "Systems, C/Java & VLSI Lab 202", building: "ACADEMIC BLOCK · 2ND FLOOR · 4 MIN WALK", walk: "4 min walk", software: ["cpp", "vivado", "matlab", "python"], freeCount: 10, blockedAt: [], lectureNote: "", busySeats: [1, 2, 6, 10, 12, 13, 17, 18] },
-  { id: "lab-101", name: "Central Computing Hall 101", building: "LIBRARY ANNEX · GROUND FLOOR · 1 MIN WALK", walk: "1 min walk", software: ["matlab", "solidworks", "cpp", "python", "vivado"], freeCount: 0, blockedAt: ["2:00 – 3:00 PM"], lectureNote: "Reserved 2–3 PM: Departmental Internal Lecture", busySeats: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18] }
+const TIME_SLOTS_ORDER = [
+  "1:00 – 2:00 PM",
+  "2:00 – 3:00 PM",
+  "3:00 – 4:00 PM",
+  "4:00 – 5:00 PM"
 ];
 
-let currentSlotSoftware = "matlab";
-let currentSlotTime = "2:00 – 3:00 PM";
-let selectedLabId = "lab-304";
-let selectedSeatNum = 7;
+const VERIFIED_CAMPUS_LABS = [
+  {
+    id: "cs-lab-3",
+    name: "CS Lab 3",
+    location: "Block B, Room 204",
+    floorShort: "2nd Floor",
+    seatLabel: "Seat #12 (Row B)",
+    seatNum: 12,
+    passCode: "SL26-B204-S12",
+    availablePcs: 14,
+    specs: "MATLAB R2023b Installed • 16GB RAM • GPU",
+    openUntil: "Open until 3:30 PM (No lectures scheduled)",
+    walkTime: "3 min walk",
+    walkMetrics: "3 min walk, 120 meters",
+    routeTitle: "Route: Lecture Hall A → Block B (2nd Floor)",
+    destShort: "Block B · 2F",
+    destRoom: "CS Lab 3 (Rm 204)",
+    waypoints: ["Lecture Hall A", "Main Corridor (75m)", "Block B Stairs (2F)", "Room 204 · Seat #12"],
+    navSteps: [
+      "Step 1/4: Exit Lecture Hall A via East Door onto the Main Corridor.",
+      "Step 2/4: Walk 75 meters east past Library Courtyard toward Block B.",
+      "Step 3/4: Take Block B Staircase (or Lift B) up to the 2nd Floor.",
+      "Step 4/4: Enter Room 204 (CS Lab 3) — Row B, Seat #12 is locked for you."
+    ],
+    hwTags: ["✓ MATLAB R2023b Ready", "✓ High-Speed LAN", "✓ AC Power"],
+    software: ["MATLAB (R2023b)", "C/C++ (GCC 14)", "Python + PyTorch"],
+    ongoingLectures: {
+      "4:00 – 5:00 PM": "CS-308 Compiler Design Lab (4:00 – 5:00 PM)"
+    },
+    floorPoints: [
+      { x: 56, y: 136 },
+      { x: 185, y: 136 },
+      { x: 268, y: 92 },
+      { x: 392, y: 54 }
+    ]
+  },
+  {
+    id: "aiml-lab-2",
+    name: "AIML Compute Lab 2",
+    location: "Block B, Room 210",
+    floorShort: "2nd Floor",
+    seatLabel: "Seat #06 (Row A)",
+    seatNum: 6,
+    passCode: "SL26-B210-S06",
+    availablePcs: 9,
+    specs: "MATLAB R2023b Installed • 32GB RAM • RTX GPU",
+    openUntil: "Open until 2:00 PM (No lectures scheduled)",
+    walkTime: "4 min walk",
+    walkMetrics: "4 min walk, 155 meters",
+    routeTitle: "Route: Lecture Hall A → Block B (2nd Floor, East)",
+    destShort: "Block B · 2F East",
+    destRoom: "AIML Lab 2 (Rm 210)",
+    waypoints: ["Lecture Hall A", "East Corridor (95m)", "Block B Stairs (2F)", "Room 210 · Seat #06"],
+    navSteps: [
+      "Step 1/4: Exit Lecture Hall A and follow the East Corridor signage.",
+      "Step 2/4: Continue 95 meters straight to Block B East Stairwell.",
+      "Step 3/4: Climb to the 2nd Floor and turn right toward East Wing.",
+      "Step 4/4: Enter Room 210 (AIML Lab 2) — Row A, Seat #06 is ready."
+    ],
+    hwTags: ["✓ MATLAB R2023b Ready", "✓ High-Speed LAN", "✓ AC Power"],
+    software: ["MATLAB (R2023b)", "Python + PyTorch", "C/C++ (GCC 14)"],
+    ongoingLectures: {
+      "2:00 – 3:00 PM": "AI-301 Neural Networks Lecture (2:00 – 3:00 PM)"
+    },
+    floorPoints: [
+      { x: 56, y: 136 },
+      { x: 205, y: 136 },
+      { x: 280, y: 112 },
+      { x: 398, y: 66 }
+    ]
+  },
+  {
+    id: "cad-lab-1",
+    name: "CAED & Design Lab 1",
+    location: "Mech Block, Room 108",
+    floorShort: "1st Floor",
+    seatLabel: "Seat #04 (Row A)",
+    seatNum: 4,
+    passCode: "SL26-M108-S04",
+    availablePcs: 11,
+    specs: "SolidWorks 2026 & MATLAB R2023b • 32GB RAM • Quadro GPU",
+    openUntil: "Open until 3:00 PM (No lectures scheduled)",
+    walkTime: "5 min walk",
+    walkMetrics: "5 min walk, 190 meters",
+    routeTitle: "Route: Lecture Hall A → Mech Block (1st Floor)",
+    destShort: "Mech Block · 1F",
+    destRoom: "CAED Lab 1 (Rm 108)",
+    waypoints: ["Lecture Hall A", "South Walkway (120m)", "Mech Lobby (1F)", "Room 108 · Seat #04"],
+    navSteps: [
+      "Step 1/4: Exit Lecture Hall A via the South Walkway exit.",
+      "Step 2/4: Walk 120 meters through the covered atrium to Mech Block.",
+      "Step 3/4: Take the main Mech stairs up one flight to the 1st Floor.",
+      "Step 4/4: Enter Room 108 (CAED Lab 1) — Row A, Seat #04 awaits."
+    ],
+    hwTags: ["✓ SolidWorks 2026 Ready", "✓ High-Speed LAN", "✓ AC Power"],
+    software: ["SolidWorks 2026", "MATLAB (R2023b)"],
+    ongoingLectures: {
+      "3:00 – 4:00 PM": "ME-104 CAED Orthographic Studio (3:00 – 4:00 PM)"
+    },
+    floorPoints: [
+      { x: 56, y: 136 },
+      { x: 170, y: 150 },
+      { x: 284, y: 120 },
+      { x: 390, y: 62 }
+    ]
+  },
+  {
+    id: "vlsi-lab-4",
+    name: "Systems & VLSI Lab 4",
+    location: "Block C, Room 302",
+    floorShort: "3rd Floor",
+    seatLabel: "Seat #09 (Row C)",
+    seatNum: 9,
+    passCode: "SL26-C302-S09",
+    availablePcs: 8,
+    specs: "Xilinx Vivado & C/C++ GCC 14 • 16GB RAM • FPGA Dock",
+    openUntil: "Open until 5:00 PM (No lectures scheduled)",
+    walkTime: "4 min walk",
+    walkMetrics: "4 min walk, 160 meters",
+    routeTitle: "Route: Lecture Hall A → Block C (3rd Floor)",
+    destShort: "Block C · 3F",
+    destRoom: "VLSI Lab 4 (Rm 302)",
+    waypoints: ["Lecture Hall A", "Skybridge (100m)", "Block C Lift (3F)", "Room 302 · Seat #09"],
+    navSteps: [
+      "Step 1/4: Exit Lecture Hall A and turn left toward the North Skybridge.",
+      "Step 2/4: Cross 100 meters into Block C Main Concourse.",
+      "Step 3/4: Take Lift C up to the 3rd Floor Electronics Corridor.",
+      "Step 4/4: Enter Room 302 (VLSI Lab 4) — Row C, Seat #09 is ready."
+    ],
+    hwTags: ["✓ Xilinx Vivado Ready", "✓ High-Speed LAN", "✓ AC Power"],
+    software: ["Xilinx Vivado", "C/C++ (GCC 14)"],
+    ongoingLectures: {},
+    floorPoints: [
+      { x: 56, y: 136 },
+      { x: 178, y: 112 },
+      { x: 274, y: 84 },
+      { x: 394, y: 52 }
+    ]
+  },
+  {
+    id: "dsp-lab-1",
+    name: "Signal & DSP Lab 1",
+    location: "Block A, Room 105",
+    floorShort: "1st Floor",
+    seatLabel: "Seat #15 (Row C)",
+    seatNum: 15,
+    passCode: "SL26-A105-S15",
+    availablePcs: 12,
+    specs: "MATLAB R2023b Installed • 16GB RAM • GPU",
+    openUntil: "Open 2:00 PM – 5:00 PM (No afternoon lectures)",
+    walkTime: "2 min walk",
+    walkMetrics: "2 min walk, 85 meters",
+    routeTitle: "Route: Lecture Hall A → Block A (1st Floor)",
+    destShort: "Block A · 1F",
+    destRoom: "DSP Lab 1 (Rm 105)",
+    waypoints: ["Lecture Hall A", "West Wing (55m)", "Block A Stairs (1F)", "Room 105 · Seat #15"],
+    navSteps: [
+      "Step 1/4: Exit Lecture Hall A through the West Wing foyer.",
+      "Step 2/4: Walk 55 meters along the shaded West Corridor.",
+      "Step 3/4: Take Block A Stairs one floor up to the 1st Floor.",
+      "Step 4/4: Enter Room 105 (DSP Lab 1) — Row C, Seat #15 is ready."
+    ],
+    hwTags: ["✓ MATLAB R2023b Ready", "✓ High-Speed LAN", "✓ AC Power"],
+    software: ["MATLAB (R2023b)", "Xilinx Vivado", "Python + PyTorch"],
+    ongoingLectures: {
+      "1:00 – 2:00 PM": "EC-205 Digital Signal Processing Lecture (Until 2:00 PM)"
+    },
+    floorPoints: [
+      { x: 56, y: 136 },
+      { x: 162, y: 126 },
+      { x: 256, y: 96 },
+      { x: 386, y: 58 }
+    ]
+  },
+  {
+    id: "central-lab-5",
+    name: "Central Computing Lab 5",
+    location: "Library Annex, Room 101",
+    floorShort: "Ground Floor",
+    seatLabel: "Seat #03 (Row A)",
+    seatNum: 3,
+    passCode: "SL26-L101-S03",
+    availablePcs: 16,
+    specs: "MATLAB R2023b, C/C++, SolidWorks • 16GB RAM • GPU",
+    openUntil: "Open 3:00 PM – 5:00 PM (No evening lectures)",
+    walkTime: "2 min walk",
+    walkMetrics: "2 min walk, 90 meters",
+    routeTitle: "Route: Lecture Hall A → Library Annex (Ground Floor)",
+    destShort: "Library Annex · GF",
+    destRoom: "Central Lab 5 (Rm 101)",
+    waypoints: ["Lecture Hall A", "Central Plaza (60m)", "Annex Entry (GF)", "Room 101 · Seat #03"],
+    navSteps: [
+      "Step 1/4: Exit Lecture Hall A toward the Central Courtyard.",
+      "Step 2/4: Walk 60 meters across Central Plaza to Library Annex.",
+      "Step 3/4: Enter through the Ground Floor glass doors.",
+      "Step 4/4: Turn right into Room 101 (Central Lab 5) — Seat #03 ready."
+    ],
+    hwTags: ["✓ MATLAB R2023b Ready", "✓ High-Speed LAN", "✓ AC Power"],
+    software: ["MATLAB (R2023b)", "SolidWorks 2026", "C/C++ (GCC 14)", "Python + PyTorch"],
+    ongoingLectures: {
+      "1:00 – 2:00 PM": "CS-102 Programming Lab Batch B (Until 3:00 PM)",
+      "2:00 – 3:00 PM": "CS-102 Programming Lab Batch B (Until 3:00 PM)"
+    },
+    floorPoints: [
+      { x: 56, y: 136 },
+      { x: 180, y: 132 },
+      { x: 288, y: 108 },
+      { x: 392, y: 66 }
+    ]
+  }
+];
 
-const SW_DISPLAY_NAMES = {
-  matlab: "MATLAB R2026b",
-  solidworks: "SolidWorks 2026",
-  cpp: "GCC 14 / JDK 25 / VS Code",
-  python: "Python + PyTorch CUDA",
-  vivado: "Xilinx Vivado 2026"
+const slotState = {
+  hideOngoingLectures: true,
+  softwareQuery: "MATLAB (R2023b)",
+  timeSlot: "1:00 – 2:00 PM",
+  userConfirmedReserve: false,
+  activeReservation: {
+    labId: "cs-lab-3",
+    timeSlot: "1:00 – 2:00 PM",
+    displayWindow: "1:00 PM – 2:00 PM",
+    extended: false,
+    checkedIn: false,
+    secondsLeft: 582 // 09:42 live auto-release countdown
+  },
+  holdIntervalId: null,
+  walkingActive: false,
+  walkStepIndex: 0,
+  walkTimerId: null
 };
 
-function filterCampusLabs(sw, btnEl) {
-  currentSlotSoftware = sw;
-  if (btnEl) {
-    document.querySelectorAll("#slotSoftwarePills .sf-pill").forEach(p => p.classList.remove("active"));
-    btnEl.classList.add("active");
+function formatSlotWindowFull(slotStr, extended = false) {
+  const parts = slotStr.replace(" PM", "").split("–").map(s => s.trim());
+  const start = parts[0] || "1:00";
+  let end = parts[1] || "2:00";
+  if (extended) {
+    const endHr = parseInt(end.split(":")[0], 10);
+    if (!Number.isNaN(endHr)) end = `${endHr + 1}:00`;
   }
-  document.getElementById("reservationTicket").setAttribute("hidden", "");
-  document.getElementById("bookingConfirmBar").removeAttribute("hidden");
-  renderCampusLabs();
+  return `${start} PM – ${end} PM`;
 }
 
-function filterSlotTime(timeLabel, btnEl) {
-  currentSlotTime = timeLabel;
-  if (btnEl) {
-    document.querySelectorAll("#slotTimePills .sf-pill").forEach(p => p.classList.remove("active"));
-    btnEl.classList.add("active");
-  }
-  document.getElementById("reservationTicket").setAttribute("hidden", "");
-  document.getElementById("bookingConfirmBar").removeAttribute("hidden");
-  renderCampusLabs();
+function getNextSlotWindow(slotStr) {
+  const idx = TIME_SLOTS_ORDER.indexOf(slotStr);
+  return idx >= 0 && idx < TIME_SLOTS_ORDER.length - 1 ? TIME_SLOTS_ORDER[idx + 1] : null;
 }
 
-function renderCampusLabs() {
-  const listEl = document.getElementById("campusLabsList");
+function toggleConflictGuard(isOn) {
+  slotState.hideOngoingLectures = !!isOn;
+  const label = document.getElementById("conflictGuardStateLabel");
+  if (label) {
+    label.textContent = isOn ? "ON" : "OFF";
+    label.classList.toggle("off", !isOn);
+  }
+  renderVerifiedLabs();
+}
+
+function selectSoftwarePackage(pkgName, chipBtn) {
+  slotState.softwareQuery = pkgName;
+  const inp = document.getElementById("labSoftwareSearch");
+  if (inp) inp.value = pkgName;
+
+  document.querySelectorAll("#swQuickRow .sw-chip").forEach(btn => {
+    btn.classList.toggle("active", btn.getAttribute("data-sw") === pkgName);
+  });
+  if (chipBtn) chipBtn.classList.add("active");
+  renderVerifiedLabs();
+}
+
+function handleSoftwareSearchInput(val) {
+  slotState.softwareQuery = val;
+  const norm = val.trim().toLowerCase();
+  document.querySelectorAll("#swQuickRow .sw-chip").forEach(btn => {
+    const sw = (btn.getAttribute("data-sw") || "").toLowerCase();
+    btn.classList.toggle("active", norm.length > 0 && sw === norm);
+  });
+  renderVerifiedLabs();
+}
+
+function handleTimeSlotChange(val) {
+  slotState.timeSlot = val;
+  const gapChip = document.getElementById("timetableGapChip");
+  if (gapChip) {
+    gapChip.textContent = val === "1:00 – 2:00 PM"
+      ? "1:00 – 2:00 PM Free"
+      : `Viewing ${val}`;
+  }
+  renderVerifiedLabs();
+}
+
+function renderVerifiedLabs() {
+  const listEl = document.getElementById("verifiedLabsList");
+  const countEl = document.getElementById("liveAvailCount");
+  const statusEl = document.getElementById("conflictGuardStatus");
+  const badgeEl = document.getElementById("swVerifiedBadge");
   if (!listEl) return;
-  const matchingLabs = CAMPUS_LABS.filter(l => l.software.includes(currentSlotSoftware));
-  const currentValid = matchingLabs.find(l => l.id === selectedLabId && !l.blockedAt.includes(currentSlotTime));
-  if (!currentValid) {
-    const firstOpen = matchingLabs.find(l => !l.blockedAt.includes(currentSlotTime)) || matchingLabs[0];
-    if (firstOpen) selectedLabId = firstOpen.id;
+
+  const q = slotState.softwareQuery.trim().toLowerCase();
+  const slot = slotState.timeSlot;
+
+  const swMatched = VERIFIED_CAMPUS_LABS.filter(lab => {
+    if (!q) return true;
+    const hay = `${lab.name} ${lab.location} ${lab.specs} ${lab.software.join(" ")}`.toLowerCase();
+    // Match full phrase or first keyword token (e.g. "matlab (r2023b)" -> matches "matlab")
+    const primaryToken = q.split(/[\s(]+/)[0];
+    return hay.includes(q) || (primaryToken.length >= 2 && hay.includes(primaryToken));
+  });
+
+  if (badgeEl) {
+    if (swMatched.length > 0) {
+      badgeEl.textContent = "Installed ✓";
+      badgeEl.classList.remove("unmatched");
+    } else {
+      badgeEl.textContent = "No Match";
+      badgeEl.classList.add("unmatched");
+    }
   }
 
-  listEl.innerHTML = matchingLabs.map(lab => {
-    const isBlocked = lab.blockedAt.includes(currentSlotTime);
-    const isSelected = lab.id === selectedLabId && !isBlocked;
-    return `
-      <div class="campus-lab-card ${isSelected ? 'selected' : ''} ${isBlocked ? 'lecture-blocked' : ''}"
-           onclick="${isBlocked ? '' : `selectCampusLab('${lab.id}')`}">
-        <div class="clc-top">
-          <span class="clc-status ${isBlocked ? 'blocked' : 'open'}">
-            ${isBlocked ? '✕ RESERVED FOR LECTURE' : `● ${18 - lab.busySeats.length} WORKSTATIONS FREE`}
-          </span>
-          <span class="clc-walk">${lab.walk}</span>
-        </div>
-        <div class="clc-name">${lab.name}</div>
-        <div class="clc-sw">
-          ${isBlocked ? lab.lectureNote : `Verified: <strong>${SW_DISPLAY_NAMES[currentSlotSoftware]}</strong> · Open ${currentSlotTime}`}
-        </div>
+  const occupiedCount = swMatched.filter(l => Boolean(l.ongoingLectures[slot])).length;
+  const visibleLabs = slotState.hideOngoingLectures
+    ? swMatched.filter(l => !l.ongoingLectures[slot])
+    : swMatched;
+
+  const countPillEl = document.getElementById("conflictGuardCountPill");
+  if (countPillEl) {
+    if (slotState.hideOngoingLectures) {
+      countPillEl.textContent = occupiedCount > 0 ? `${occupiedCount} hidden` : "0 conflicts";
+      countPillEl.classList.remove("showing");
+    } else {
+      countPillEl.textContent = occupiedCount > 0 ? `Showing ${occupiedCount} occupied` : "Showing all";
+      countPillEl.classList.add("showing");
+    }
+  }
+  if (statusEl) {
+    statusEl.textContent = "Filters out labs with ongoing lectures or classes";
+  }
+
+  const openLabsList = visibleLabs.filter(l => !l.ongoingLectures[slot]);
+  const openVisible = openLabsList.length;
+  const totalOpenPcs = openLabsList.reduce((acc, l) => acc + l.availablePcs, 0);
+  if (countEl) {
+    countEl.textContent = `${openVisible} verified open lab${openVisible === 1 ? "" : "s"}`;
+  }
+  const heroWinEl = document.getElementById("slotsHeroWindow");
+  const heroPcsEl = document.getElementById("slotsHeroPcs");
+  const heroLabsEl = document.getElementById("slotsHeroLabs");
+  if (heroWinEl) heroWinEl.textContent = slot.replace(" PM", "").replace(/\s*–\s*/, "–");
+  if (heroPcsEl) heroPcsEl.textContent = `${totalOpenPcs} PCs`;
+  if (heroLabsEl) heroLabsEl.textContent = String(openVisible).padStart(2, "0");
+
+  if (visibleLabs.length === 0) {
+    listEl.innerHTML = `
+      <div class="vlab-empty-state">
+        No open labs match <strong>"${slotState.softwareQuery || "your filter"}"</strong> for <strong>${slot}</strong>.<br/>
+        Try another software package, switch time slots, or toggle Lecture Conflict Guard to inspect occupied rooms.
       </div>
     `;
+    return;
+  }
+
+  const activeId = slotState.activeReservation?.labId;
+  const activeSlot = slotState.activeReservation?.timeSlot;
+  let firstOpenAssigned = false;
+
+  listEl.innerHTML = visibleLabs.map(lab => {
+    const ongoingLecture = lab.ongoingLectures[slot];
+    const isOccupied = Boolean(ongoingLecture);
+    const isBestMatch = !isOccupied && !firstOpenAssigned;
+    if (isBestMatch) firstOpenAssigned = true;
+    const isThisHeld = !isOccupied && activeId === lab.id && activeSlot === slot;
+    const showConfirmedBtn = isThisHeld && slotState.userConfirmedReserve;
+
+    return `
+      <article class="vlab-card ${isThisHeld ? "is-reserved" : ""} ${isOccupied ? "lecture-occupied" : ""}">
+        <div class="vlab-top">
+          <div class="vlab-name">${lab.name} • ${lab.location}</div>
+          <div class="vlab-badges">
+            <span class="vlab-avail-pill ${isOccupied ? "occupied" : ""}">
+              ${isOccupied ? "Ongoing Lecture" : `${lab.availablePcs} PCs Available`}
+            </span>
+            <span class="vlab-walk-tag ${isBestMatch ? "best-match" : ""}">
+              ${isBestMatch ? `Best Match • ${lab.walkTime}` : lab.walkTime}
+            </span>
+          </div>
+        </div>
+
+        <div class="vlab-specs">
+          <span class="vlab-verified-tag">Installed ✓</span>
+          <span>${lab.specs}</span>
+        </div>
+
+        <div class="vlab-bottom">
+          <span class="vlab-schedule ${isOccupied ? "conflict" : ""}">
+            ${isOccupied ? `Blocked: ${ongoingLecture}` : lab.openUntil}
+          </span>
+          <button
+            type="button"
+            class="vlab-reserve-btn ${showConfirmedBtn ? "active-hold" : ""}"
+            ${isOccupied ? "disabled" : ""}
+            onclick="reserveCampusSlot('${lab.id}')"
+          >
+            ${isOccupied
+              ? "Occupied by Lecture"
+              : (showConfirmedBtn ? `✓ Reserved · ${lab.seatLabel.split(" ")[0]} ${lab.seatLabel.split(" ")[1]}` : `Reserve Slot (${slot})`)}
+          </button>
+        </div>
+      </article>
+    `;
   }).join("");
-  renderSeatMatrix();
 }
 
-function selectCampusLab(labId) {
-  selectedLabId = labId;
-  document.getElementById("reservationTicket").setAttribute("hidden", "");
-  document.getElementById("bookingConfirmBar").removeAttribute("hidden");
-  renderCampusLabs();
+function reserveCampusSlot(labId) {
+  const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === labId);
+  if (!lab) return;
+  stopWalkingNavigation();
+  slotState.userConfirmedReserve = true;
+  slotState.activeReservation = {
+    labId: lab.id,
+    timeSlot: slotState.timeSlot,
+    displayWindow: formatSlotWindowFull(slotState.timeSlot, false),
+    extended: false,
+    checkedIn: false,
+    secondsLeft: 600 // Fresh 10:00 auto-release hold
+  };
+  clearMicroNavFeedback();
+  renderVerifiedLabs();
+  renderLivePassAndNavigation();
+  startHoldCountdownTimer();
 }
 
-function renderSeatMatrix() {
-  const lab = CAMPUS_LABS.find(l => l.id === selectedLabId) || CAMPUS_LABS[0];
-  document.getElementById("selectedLabBuilding").textContent = lab.building;
-  document.getElementById("selectedLabName").textContent = lab.name;
+function buildSeatQrSvg(seedStr) {
+  // Deterministic 21x21 editorial vector QR code with authentic finder & timing modules
+  const size = 21;
+  const grid = Array.from({ length: size }, () => Array(size).fill(false));
 
-  if (lab.busySeats.includes(selectedSeatNum)) {
-    for (let s = 1; s <= 18; s++) { if (!lab.busySeats.includes(s)) { selectedSeatNum = s; break; } }
+  const placeFinder = (r0, c0) => {
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        const edge = r === 0 || r === 6 || c === 0 || c === 6;
+        const core = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+        grid[r0 + r][c0 + c] = edge || core;
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(0, size - 7);
+  placeFinder(size - 7, 0);
+
+  for (let i = 8; i < size - 8; i++) {
+    grid[6][i] = i % 2 === 0;
+    grid[i][6] = i % 2 === 0;
   }
 
-  const grid = document.getElementById("seatMatrixGrid");
-  let html = "";
-  for (let i = 1; i <= 18; i++) {
-    const busy = lab.busySeats.includes(i);
-    const sel = !busy && i === selectedSeatNum;
-    const label = `PC-${String(i).padStart(2, "0")}`;
-    html += `<button class="seat-btn ${sel ? 'selected' : ''}" ${busy ? 'disabled' : ''} onclick="pickSeat(${i})"><span>${label}</span><small>${busy ? 'In Use' : (sel ? 'Held' : 'Ready')}</small></button>`;
+  let hash = 2166136261;
+  for (let i = 0; i < seedStr.length; i++) {
+    hash ^= seedStr.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
   }
-  grid.innerHTML = html;
 
-  const pcCode = `PC-${String(selectedSeatNum).padStart(2, "0")}`;
-  document.getElementById("bcbSeatLabel").textContent = `Workstation ${pcCode} Selected`;
-  document.getElementById("bcbMetaLabel").textContent = `${SW_DISPLAY_NAMES[currentSlotSoftware]} Verified · Today ${currentSlotTime} (60 mins)`;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const inTL = r < 8 && c < 8;
+      const inTR = r < 8 && c >= size - 8;
+      const inBL = r >= size - 8 && c < 8;
+      if (inTL || inTR || inBL || r === 6 || c === 6) continue;
+      hash = Math.imul(hash ^ (r * 31 + c * 17), 2246822519) >>> 0;
+      grid[r][c] = (hash & 7) < 4;
+    }
+  }
+
+  let rects = "";
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      if (grid[r][c]) {
+        rects += `<rect x="${c + 1}" y="${r + 1}" width="1" height="1" rx="0.16" />`;
+      }
+    }
+  }
+  return `<svg viewBox="0 0 ${size + 2} ${size + 2}" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#FFFFFF"/><g fill="#141413">${rects}</g></svg>`;
 }
 
-function pickSeat(num) {
-  selectedSeatNum = num;
-  document.getElementById("reservationTicket").setAttribute("hidden", "");
-  document.getElementById("bookingConfirmBar").removeAttribute("hidden");
-  renderSeatMatrix();
+function renderIndoorFloorplanSvg(lab, activeStepIdx = -1) {
+  const svg = document.getElementById("indoorFloorplanSvg");
+  if (!svg || !lab) return;
+  // Project original 190-tall floorPoints proportionally into compact 132-tall architectural viewBox
+  const pts = lab.floorPoints.map(p => ({ x: p.x, y: Math.round(p.y * 0.68) }));
+  const polyStr = pts.map(p => `${p.x},${p.y}`).join(" ");
+  const curPt = activeStepIdx >= 0 ? pts[Math.min(activeStepIdx, pts.length - 1)] : null;
+
+  svg.innerHTML = `
+    <defs>
+      <pattern id="fpDotGrid" width="14" height="14" patternUnits="userSpaceOnUse">
+        <circle cx="2" cy="2" r="0.85" fill="rgba(20,20,19,0.08)" />
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="460" height="132" rx="8" fill="#FAF9F5" />
+    <rect x="0" y="0" width="460" height="132" rx="8" fill="url(#fpDotGrid)" />
+
+    <!-- Architectural Campus Floor Blocks -->
+    <rect x="14" y="64" width="106" height="54" rx="7" fill="#EFECE4" stroke="rgba(20,20,19,0.16)" stroke-width="1.2" />
+    <text x="67" y="80" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2" font-weight="800" fill="#141413">Lecture Hall A</text>
+    <text x="67" y="110" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#6F6F68">START · CS-202</text>
+
+    <!-- Main Corridor & Atrium -->
+    <rect x="128" y="74" width="104" height="36" rx="6" fill="#FFFFFF" stroke="rgba(20,20,19,0.11)" stroke-width="1" stroke-dasharray="3 3" />
+    <text x="180" y="103" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" fill="#7D7C74">MAIN CORRIDOR</text>
+
+    <!-- Stairwell / Lift Node -->
+    <rect x="240" y="42" width="68" height="44" rx="7" fill="#F4F2EA" stroke="rgba(20,20,19,0.15)" stroke-width="1.1" />
+    <path d="M254 71 H262 V65 H270 V59 H278 V53 H292" fill="none" stroke="#8C8C84" stroke-width="1.35" stroke-linecap="round" />
+    <text x="274" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700" fill="#52524C">STAIRS / LIFT</text>
+
+    <!-- Destination Block & Reserved Lab -->
+    <rect x="320" y="12" width="126" height="66" rx="8" fill="rgba(14,159,110,0.10)" stroke="#0E9F6E" stroke-width="1.35" />
+    <text x="383" y="26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#077A55">${lab.destShort}</text>
+    <text x="383" y="61" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2" font-weight="800" fill="#141413">${lab.destRoom}</text>
+    <text x="383" y="72" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700" fill="#066C4A">${lab.seatLabel}</text>
+
+    <!-- Distance Pill on Map -->
+    <rect x="326" y="88" width="118" height="30" rx="7" fill="#FFFFFF" stroke="rgba(20,20,19,0.1)" stroke-width="1" />
+    <text x="385" y="101" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.4" font-weight="800" fill="#141413">${lab.walkMetrics}</text>
+    <text x="385" y="112" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.5" fill="#8C8C84">INDOOR ROUTE</text>
+
+    <!-- Walking Route Path -->
+    <polyline points="${polyStr}" fill="none" stroke="rgba(232,93,42,0.22)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <polyline class="fp-route-dash" points="${polyStr}" fill="none" stroke="#E85D2A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Start Pin -->
+    <circle cx="${pts[0].x}" cy="${pts[0].y}" r="6" fill="#141413" stroke="#FFFFFF" stroke-width="1.8" />
+    <text x="${pts[0].x}" y="${pts[0].y + 2.4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="800" fill="#FFFFFF">A</text>
+
+    <!-- Destination Pin -->
+    <circle cx="${pts[3].x}" cy="${pts[3].y}" r="6.8" fill="#0E9F6E" stroke="#FFFFFF" stroke-width="1.8" />
+    <circle cx="${pts[3].x}" cy="${pts[3].y}" r="2.3" fill="#FFFFFF" />
+
+    ${curPt ? `
+      <circle cx="${curPt.x}" cy="${curPt.y}" r="10" fill="rgba(232,93,42,0.22)" />
+      <circle cx="${curPt.x}" cy="${curPt.y}" r="5" fill="#E85D2A" stroke="#FFFFFF" stroke-width="1.8" />
+    ` : ""}
+  `;
 }
 
-function confirmSeatReservation() {
-  const lab = CAMPUS_LABS.find(l => l.id === selectedLabId) || CAMPUS_LABS[0];
-  const pcCode = `PC-${String(selectedSeatNum).padStart(2, "0")}`;
-  const pin = Math.floor(1000 + Math.random() * 8999);
-  document.getElementById("bookingConfirmBar").setAttribute("hidden", "");
-  const ticket = document.getElementById("reservationTicket");
-  document.getElementById("ticketHeadline").textContent = `Reserved! ${pcCode} Locked for ${currentSlotTime}`;
-  document.getElementById("ticketSubline").textContent = `${lab.name} · Quick-Unlock PIN: #${pin} · ${SW_DISPLAY_NAMES[currentSlotSoftware]} pre-warmed`;
-  ticket.removeAttribute("hidden");
+function renderLivePassAndNavigation() {
+  const res = slotState.activeReservation;
+  const ticketCard = document.getElementById("liveTicketCard");
+  const releasedCard = document.getElementById("ticketReleasedCard");
+  const statusPill = document.getElementById("livePassStatusPill");
+  const startBtn = document.getElementById("startWalkNavBtn");
+  const extendBtn = document.getElementById("extendSlotBtn");
+  const cancelBtn = document.getElementById("cancelResBtn");
+
+  if (!res) {
+    ticketCard?.setAttribute("hidden", "");
+    releasedCard?.removeAttribute("hidden");
+    if (statusPill) {
+      statusPill.textContent = "○ No Active Hold";
+      statusPill.className = "pass-status-pill released";
+    }
+    if (startBtn) startBtn.disabled = true;
+    if (extendBtn) extendBtn.disabled = true;
+    if (cancelBtn) cancelBtn.disabled = true;
+    return;
+  }
+
+  const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === res.labId) || VERIFIED_CAMPUS_LABS[0];
+  ticketCard?.removeAttribute("hidden");
+  releasedCard?.setAttribute("hidden", "");
+
+  if (statusPill) {
+    statusPill.textContent = res.checkedIn ? "✓ Desk Locked" : "● Active Hold";
+    statusPill.className = `pass-status-pill ${res.checkedIn ? "locked" : ""}`;
+  }
+  if (startBtn) startBtn.disabled = false;
+  if (extendBtn) {
+    extendBtn.disabled = res.extended;
+    extendBtn.textContent = res.extended ? "Slot Extended (+1 Hr)" : "Extend Slot (if open)";
+  }
+  if (cancelBtn) cancelBtn.disabled = false;
+
+  const titleEl = document.getElementById("ticketSeatTitle");
+  const winEl = document.getElementById("ticketWindowBadge");
+  const qrBox = document.getElementById("seatQrSvg");
+  const qrInst = document.getElementById("qrAuthInstruction");
+  const qrCode = document.getElementById("qrPassCode");
+  const hwTags = document.getElementById("qrHardwareTags");
+
+  if (titleEl) titleEl.textContent = `${lab.name} • ${lab.seatLabel} • ${lab.location} (${lab.floorShort})`;
+  if (winEl) winEl.textContent = res.displayWindow;
+  if (qrBox) qrBox.innerHTML = buildSeatQrSvg(`${lab.passCode}-${res.timeSlot}`);
+  if (qrInst) {
+    qrInst.textContent = res.checkedIn
+      ? `Authenticated at Seat #${lab.seatNum} — Workstation unlocked`
+      : `Scan QR at Seat #${lab.seatNum} to login and unlock`;
+  }
+  if (qrCode) {
+    qrCode.textContent = res.checkedIn
+      ? `Pass ID: ${lab.passCode} · Checked In ✓`
+      : `Pass ID: ${lab.passCode} · Instant SSO Auth`;
+  }
+  if (hwTags) {
+    hwTags.innerHTML = lab.hwTags.map(t =>
+      `<span class="hw-tag verified">${t}</span>`
+    ).join("");
+  }
+
+  // Micro-Navigation Card
+  const routeTitle = document.getElementById("microNavRouteTitle");
+  const metricsEl = document.getElementById("microNavMetrics");
+  const wpEl = document.getElementById("microNavWaypoints");
+  if (routeTitle) routeTitle.textContent = lab.routeTitle;
+  if (metricsEl) metricsEl.textContent = lab.walkMetrics;
+  if (wpEl) {
+    wpEl.innerHTML = lab.waypoints.map((wp, idx) =>
+      `<span class="mn-wp ${slotState.walkingActive && idx === slotState.walkStepIndex ? "active" : ""}">${wp}</span>` +
+      (idx < lab.waypoints.length - 1 ? `<span class="mn-wp-sep">→</span>` : "")
+    ).join("");
+  }
+
+  renderIndoorFloorplanSvg(lab, slotState.walkingActive ? slotState.walkStepIndex : -1);
+  updateHoldTimerVisuals();
+}
+
+function updateHoldTimerVisuals() {
+  const res = slotState.activeReservation;
+  if (!res) return;
+
+  const readout = document.getElementById("holdTimerReadout");
+  const headline = document.getElementById("holdTimerHeadline");
+  const subline = document.getElementById("holdTimerSubline");
+  const circle = document.getElementById("holdTimerCircle");
+  const circumference = 2 * Math.PI * 37; // 232.48
+
+  if (res.checkedIn) {
+    if (readout) readout.textContent = "LOCK";
+    if (headline) headline.innerHTML = `Desk checked in &amp; locked for <strong>${res.displayWindow}</strong>`;
+    if (subline) subline.textContent = "Auto-release paused — enjoy your 1-hour practice session";
+    if (circle) {
+      circle.style.strokeDashoffset = "0";
+      circle.classList.remove("warn", "urgent");
+    }
+    return;
+  }
+
+  const mins = String(Math.floor(res.secondsLeft / 60)).padStart(2, "0");
+  const secs = String(res.secondsLeft % 60).padStart(2, "0");
+  const formatted = `${mins}:${secs}`;
+
+  if (readout) readout.textContent = formatted;
+  if (headline) headline.innerHTML = `Check-in within <strong>${formatted} min</strong> to lock desk`;
+  if (subline) subline.textContent = "Auto-releases if no check-in in 10 min";
+  if (circle) {
+    const frac = Math.max(0, Math.min(1, res.secondsLeft / 600));
+    circle.style.strokeDashoffset = (circumference * (1 - frac)).toFixed(2);
+    circle.classList.toggle("warn", res.secondsLeft <= 180 && res.secondsLeft > 60);
+    circle.classList.toggle("urgent", res.secondsLeft <= 60);
+  }
+}
+
+function startHoldCountdownTimer() {
+  if (slotState.holdIntervalId) clearInterval(slotState.holdIntervalId);
+  slotState.holdIntervalId = setInterval(() => {
+    const res = slotState.activeReservation;
+    if (!res || res.checkedIn) return;
+    if (res.secondsLeft > 0) {
+      res.secondsLeft -= 1;
+      updateHoldTimerVisuals();
+    } else {
+      clearInterval(slotState.holdIntervalId);
+      slotState.holdIntervalId = null;
+      const releasedHeadline = document.getElementById("releasedHeadline");
+      const releasedSubline = document.getElementById("releasedSubline");
+      if (releasedHeadline) releasedHeadline.textContent = "Hold Auto-Released (10 Min Elapsed)";
+      if (releasedSubline) releasedSubline.textContent = "No check-in was detected within 10 minutes, so the desk was automatically returned to available campus inventory.";
+      slotState.activeReservation = null;
+      stopWalkingNavigation();
+      renderVerifiedLabs();
+      renderLivePassAndNavigation();
+    }
+  }, 1000);
+}
+
+function simulateSeatCheckIn() {
+  const res = slotState.activeReservation;
+  if (!res || res.checkedIn) return;
+  res.checkedIn = true;
+  renderLivePassAndNavigation();
+  showMicroNavFeedback("QR authenticated! Workstation unlocked and hold timer locked.", "ok");
+}
+
+function toggleWalkingNavigation() {
+  const res = slotState.activeReservation;
+  if (!res) return;
+  if (slotState.walkingActive) {
+    stopWalkingNavigation();
+    return;
+  }
+
+  const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === res.labId) || VERIFIED_CAMPUS_LABS[0];
+  slotState.walkingActive = true;
+  slotState.walkStepIndex = 0;
+
+  const btn = document.getElementById("startWalkNavBtn");
+  const btnText = document.getElementById("startWalkNavText");
+  const banner = document.getElementById("floorplanStepBanner");
+  if (btnText) btnText.textContent = "Stop Walking Navigation";
+  if (btn) btn.classList.add("navigating");
+
+  const showStep = () => {
+    if (!slotState.walkingActive) return;
+    if (banner) {
+      banner.removeAttribute("hidden");
+      banner.textContent = lab.navSteps[slotState.walkStepIndex] || lab.navSteps[0];
+    }
+    renderLivePassAndNavigation();
+  };
+  showStep();
+
+  slotState.walkTimerId = setInterval(() => {
+    if (!slotState.walkingActive) return;
+    slotState.walkStepIndex = (slotState.walkStepIndex + 1) % lab.navSteps.length;
+    showStep();
+  }, 2600);
+}
+
+function stopWalkingNavigation() {
+  slotState.walkingActive = false;
+  slotState.walkStepIndex = 0;
+  if (slotState.walkTimerId) {
+    clearInterval(slotState.walkTimerId);
+    slotState.walkTimerId = null;
+  }
+  const btn = document.getElementById("startWalkNavBtn");
+  const btnText = document.getElementById("startWalkNavText");
+  const banner = document.getElementById("floorplanStepBanner");
+  if (btnText) btnText.textContent = "Start Walking Navigation";
+  if (btn) btn.classList.remove("navigating");
+  banner?.setAttribute("hidden", "");
+  if (slotState.activeReservation) renderLivePassAndNavigation();
+}
+
+function extendActiveSlot() {
+  const res = slotState.activeReservation;
+  if (!res || res.extended) return;
+  const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === res.labId);
+  if (!lab) return;
+
+  const nextSlot = getNextSlotWindow(res.timeSlot);
+  if (!nextSlot) {
+    showMicroNavFeedback("Labs close at 5:00 PM — no later slot available to extend.", "warn");
+    return;
+  }
+  if (lab.ongoingLectures[nextSlot]) {
+    showMicroNavFeedback(`Cannot extend into ${nextSlot}: ${lab.ongoingLectures[nextSlot]} is scheduled.`, "warn");
+    return;
+  }
+
+  res.extended = true;
+  res.displayWindow = formatSlotWindowFull(res.timeSlot, true);
+  renderLivePassAndNavigation();
+  showMicroNavFeedback(`Extended! ${lab.name} • ${lab.seatLabel} is now held until ${res.displayWindow.split("–")[1].trim()} (no lectures scheduled).`, "ok");
+}
+
+function cancelActiveReservation() {
+  const res = slotState.activeReservation;
+  if (!res) return;
+  const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === res.labId);
+  stopWalkingNavigation();
+  if (slotState.holdIntervalId) {
+    clearInterval(slotState.holdIntervalId);
+    slotState.holdIntervalId = null;
+  }
+  const releasedHeadline = document.getElementById("releasedHeadline");
+  const releasedSubline = document.getElementById("releasedSubline");
+  if (releasedHeadline) releasedHeadline.textContent = "Reservation Cancelled";
+  if (releasedSubline && lab) {
+    releasedSubline.textContent = `${lab.name} • ${lab.seatLabel} has been released back to the campus pool. Click "Reserve Slot" on any open lab to book again.`;
+  }
+  slotState.activeReservation = null;
+  slotState.userConfirmedReserve = false;
+  clearMicroNavFeedback();
+  renderVerifiedLabs();
+  renderLivePassAndNavigation();
+}
+
+function showMicroNavFeedback(msg, tone = "ok") {
+  const el = document.getElementById("microNavFeedback");
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `mn-feedback-note ${tone}`;
+  el.removeAttribute("hidden");
+}
+
+function clearMicroNavFeedback() {
+  document.getElementById("microNavFeedback")?.setAttribute("hidden", "");
+}
+
+function initLabSlotsHub() {
+  renderVerifiedLabs();
+  renderLivePassAndNavigation();
+  startHoldCountdownTimer();
 }
 
 // --------------------------------------------------------------------------
@@ -2469,20 +2806,472 @@ function copySubmissionBrief(btn) {
 }
 
 // --------------------------------------------------------------------------
-// BOOTSTRAP ALL MODULES ON DOM READY
+// SUNRISE LUMI HOME PAGE & EXPANDED CHAT PANEL INTERACTIONS
 // --------------------------------------------------------------------------
+let sunriseChatOpen = false;
+let sunriseHappyTimer = null;
+
+function pulseSunriseLumiSmile(durationMs = 750) {
+  window.pulseHomeFuzzyLumi?.();
+  window.lumiAgentAPI?.pulseHappy?.(durationMs);
+}
+
+function handleHomeFuzzyClick() {
+  window.pulseHomeFuzzyLumi?.();
+  toggleSunriseChat();
+}
+
+function toggleSunriseChat(forceOpen = null) {
+  const stage = document.getElementById("homeLumiStage");
+  const panel = document.getElementById("sunriseChatPanel");
+  if (!stage || !panel) return;
+
+  sunriseChatOpen = forceOpen !== null ? Boolean(forceOpen) : !sunriseChatOpen;
+  stage.classList.toggle("chat-expanded", sunriseChatOpen);
+  panel.toggleAttribute("hidden", !sunriseChatOpen);
+  pulseSunriseLumiSmile(750);
+
+  if (sunriseChatOpen) {
+    setTimeout(() => document.getElementById("sunriseChatInput")?.focus({ preventScroll: true }), 220);
+  }
+}
+
+function appendSunriseMessage(role, html) {
+  const box = document.getElementById("sunriseChatMessages");
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = `scp-msg ${role}`;
+  div.innerHTML = role === "user"
+    ? html.replace(/</g, "&lt;")
+    : html;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function buildSunriseLabCardHtml(lab) {
+  return `
+    <p class="scp-reply-lead">Found a spot during your free hour (1:00 – 2:00 PM):</p>
+    <div class="scp-lab-card">
+      <div class="scp-lab-top">
+        <strong class="scp-lab-name">${lab.name} • ${lab.location}</strong>
+        <span class="scp-lab-badge">${lab.availablePcs} PCs Available</span>
+      </div>
+      <div class="scp-lab-specs">${lab.specs}</div>
+      <div class="scp-lab-meta">${lab.walkTime} • ${lab.openUntil.replace("Open until", "Available until").replace(" (No lectures scheduled)", "")}</div>
+      <button type="button" class="scp-reserve-cta" onclick="reserveSeatFromSunriseChat('${lab.id}', this)">
+        Reserve Seat #${lab.seatNum} (1:00 – 2:00 PM)
+      </button>
+    </div>
+  `;
+}
+
+function reserveSeatFromSunriseChat(labId, btnEl) {
+  const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === labId) || VERIFIED_CAMPUS_LABS[0];
+  reserveCampusSlot(lab.id);
+  pulseSunriseLumiSmile(950);
+  if (btnEl) {
+    btnEl.textContent = `✓ Seat #${lab.seatNum} Reserved · Opening Live Pass...`;
+    btnEl.classList.add("confirmed");
+  }
+  setTimeout(() => {
+    focusLabFeature("holding");
+    if (btnEl) {
+      btnEl.textContent = `Reserve Seat #${lab.seatNum} (1:00 – 2:00 PM)`;
+      btnEl.classList.remove("confirmed");
+    }
+  }, 550);
+}
+
+function openSunriseChatWithPrompt(promptText) {
+  switchMainView("section-home");
+  toggleSunriseChat(true);
+  processSunrisePrompt(promptText);
+}
+
+function handleSunriseChatSubmit(e) {
+  e.preventDefault();
+  const inp = document.getElementById("sunriseChatInput");
+  const q = (inp?.value || "").trim();
+  if (!q) return;
+  inp.value = "";
+  processSunrisePrompt(q);
+}
+
+function handleSunriseFileAttach(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  toggleSunriseChat(true);
+  appendSunriseMessage("user", `Attached: ${file.name}`);
+  pulseSunriseLumiSmile(600);
+  setTimeout(() => {
+    appendSunriseMessage(
+      "assistant",
+      `<p class="scp-reply-lead">Loaded <strong>${file.name.replace(/</g, "&lt;")}</strong>! Ready to practise in an open campus PC or launch a cloud compiler?</p>` +
+      `<button type="button" class="scp-reserve-cta" onclick="openCompilerPage('cpp')">Open in Cloud Compiler ↗</button>`
+    );
+  }, 240);
+  ev.target.value = "";
+}
+
+function resetSunriseChat() {
+  const box = document.getElementById("sunriseChatMessages");
+  if (!box) return;
+  const csLab = VERIFIED_CAMPUS_LABS[0];
+  box.innerHTML = `
+    <div class="scp-msg user">Find a free MATLAB PC for 1 PM</div>
+    <div class="scp-msg assistant">${buildSunriseLabCardHtml(csLab)}</div>
+  `;
+  pulseSunriseLumiSmile(500);
+}
+
+function processSunrisePrompt(q) {
+  appendSunriseMessage("user", q);
+  pulseSunriseLumiSmile(650);
+  const low = q.toLowerCase();
+
+  setTimeout(() => {
+    if (low.includes("solidworks") || low.includes("caed") || low.includes("cad")) {
+      const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === "cad-lab-1") || VERIFIED_CAMPUS_LABS[0];
+      appendSunriseMessage("assistant", buildSunriseLabCardHtml(lab));
+      return;
+    }
+    if (low.includes("vivado") || low.includes("vlsi") || low.includes("verilog")) {
+      const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === "vlsi-lab-4") || VERIFIED_CAMPUS_LABS[0];
+      appendSunriseMessage("assistant", buildSunriseLabCardHtml(lab));
+      return;
+    }
+    if (low.includes("python") || low.includes("pytorch") || low.includes("aiml") || low.includes("gpu")) {
+      const lab = VERIFIED_CAMPUS_LABS.find(l => l.id === "aiml-lab-2") || VERIFIED_CAMPUS_LABS[0];
+      appendSunriseMessage("assistant", buildSunriseLabCardHtml(lab));
+      return;
+    }
+    if (low.includes("matlab") || low.includes("lab") || low.includes("pc") || low.includes("slot") || low.includes("seat") || low.includes("1 pm")) {
+      appendSunriseMessage("assistant", buildSunriseLabCardHtml(VERIFIED_CAMPUS_LABS[0]));
+      return;
+    }
+    if (low.includes("walk") || low.includes("route") || low.includes("navigate")) {
+      appendSunriseMessage(
+        "assistant",
+        `<p class="scp-reply-lead"><strong>Route: Lecture Hall A → Block B (2nd Floor)</strong> · 3 min walk, 120 meters.</p>` +
+        `<button type="button" class="scp-reserve-cta" onclick="focusLabFeature('navigation'); toggleWalkingNavigation();">Open Indoor Walking Map →</button>`
+      );
+      return;
+    }
+    if (low.includes("compiler") || low.includes("code") || low.includes("c++") || low.includes("java")) {
+      appendSunriseMessage(
+        "assistant",
+        `<p class="scp-reply-lead">Zero-install Cloud Compilers are online for C, C++ 23, Java 25, HTML/CSS/JS, MATLAB &amp; SolidWorks:</p>` +
+        `<button type="button" class="scp-reserve-cta" onclick="openCompilerPage('cpp')">Launch Cloud Compilers ↗</button>`
+      );
+      return;
+    }
+    appendSunriseMessage("assistant", `<p class="scp-reply-lead">${generateSmartExamAnswer(q)}</p>`);
+  }, 240);
+}
+
+// --------------------------------------------------------------------------
+// AUTO-TYPE & AUTO-ERASE EDITORIAL HERO HEADING
+// --------------------------------------------------------------------------
+function initHeroTypewriter() {
+  const targetEl = document.getElementById("heroTypeText");
+  if (!targetEl) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const phrases = [
+    "practising today?",
+    "building today?",
+    "compiling today?",
+    "reserving today?",
+    "mastering today?"
+  ];
+  let phraseIdx = 0;
+  let charIdx = phrases[0].length;
+  let erasing = true;
+
+  function step() {
+    const current = phrases[phraseIdx];
+    if (erasing) {
+      charIdx = Math.max(0, charIdx - 1);
+      targetEl.textContent = current.slice(0, charIdx);
+      if (charIdx === 0) {
+        erasing = false;
+        phraseIdx = (phraseIdx + 1) % phrases.length;
+        setTimeout(step, 260);
+      } else {
+        setTimeout(step, 38);
+      }
+    } else {
+      const next = phrases[phraseIdx];
+      charIdx = Math.min(next.length, charIdx + 1);
+      targetEl.textContent = next.slice(0, charIdx);
+      if (charIdx === next.length) {
+        erasing = true;
+        setTimeout(step, 2100);
+      } else {
+        setTimeout(step, 64 + Math.floor(Math.random() * 24));
+      }
+    }
+  }
+
+  // Hold initial "practising today?" briefly before erasing & cycling
+  setTimeout(step, 1750);
+}
+
+// --------------------------------------------------------------------------
+// VINTAGE SWISS MECHANICAL CHRONOGRAPH STOPWATCH (Tissot-Inspired 5Hz Sweep)
+// --------------------------------------------------------------------------
+let chronoBaseEpochMs = null;
+let chronoCampusStartSec = 12 * 3600 + 45 * 60 + 0; // Starts cleanly at 15m to 1:00 PM Slot
+const CHRONO_SLOT_TARGET_SEC = 13 * 3600;           // 1:00:00 PM free practice window
+
+function buildVintageStopwatchDial() {
+  const host = document.getElementById("vswDialMarkings");
+  if (!host || host.childNodes.length > 0) return;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const addEl = (tag, attrs, text) => {
+    const el = document.createElementNS(svgNS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+    if (text !== undefined) el.textContent = text;
+    host.appendChild(el);
+    return el;
+  };
+
+  const cx = 120;
+  const cy = 166;
+
+  // 1. Outer double railroad perimeter circles
+  addEl("circle", { cx, cy, r: 91.6, stroke: "#1E1B17", "stroke-width": 0.9, fill: "none" });
+  addEl("circle", { cx, cy, r: 84.0, stroke: "#1E1B17", "stroke-width": 0.65, fill: "none" });
+
+  // 2. 300 precision 1/5th-second ticks + 60 second ticks + 12 five-second pointer wedges
+  for (let i = 0; i < 300; i++) {
+    const deg = i * 1.2;
+    const rad = (deg - 90) * (Math.PI / 180);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const isFive = i % 25 === 0;
+    const isSec = i % 5 === 0;
+
+    if (isFive) {
+      // Bold vintage Tissot tapered triangle index at every 5-second mark
+      const p1x = cx + cos * 91.4;
+      const p1y = cy + sin * 91.4;
+      const tipX = cx + cos * 81.2;
+      const tipY = cy + sin * 81.2;
+      const perpX = -sin * 1.65;
+      const perpY = cos * 1.65;
+      addEl("polygon", {
+        points: `${(p1x + perpX).toFixed(2)},${(p1y + perpY).toFixed(2)} ${(p1x - perpX).toFixed(2)},${(p1y - perpY).toFixed(2)} ${tipX.toFixed(2)},${tipY.toFixed(2)}`,
+        fill: "#1B1814"
+      });
+    } else {
+      const rOuter = 91.5;
+      const rInner = isSec ? 84.0 : 86.2;
+      addEl("line", {
+        x1: (cx + cos * rOuter).toFixed(2),
+        y1: (cy + sin * rOuter).toFixed(2),
+        x2: (cx + cos * rInner).toFixed(2),
+        y2: (cy + sin * rInner).toFixed(2),
+        stroke: "#1D1A16",
+        "stroke-width": isSec ? 1.05 : 0.48
+      });
+    }
+  }
+
+  // 3. Classic vintage serif numerals (5..55 + crimson 60 at 12 o'clock)
+  for (let n = 5; n <= 60; n += 5) {
+    const rad = (n * 6 - 90) * (Math.PI / 180);
+    const rNum = n === 60 ? 71.2 : 70.2;
+    const nx = cx + Math.cos(rad) * rNum;
+    const ny = cy + Math.sin(rad) * rNum + 5.2;
+    addEl("text", {
+      x: nx.toFixed(2),
+      y: ny.toFixed(2),
+      "text-anchor": "middle",
+      class: n === 60 ? "vsw-num vsw-num-red" : "vsw-num"
+    }, String(n));
+  }
+
+  // 4. Upper 30-Minute Sub-Dial (cx=120, cy=128, r=26.6) — cleanly spaced below red 60
+  const scx = 120;
+  const scy = 128;
+  addEl("circle", { cx: scx, cy: scy, r: 26.6, stroke: "#1E1B17", "stroke-width": 0.7, fill: "none" });
+  addEl("circle", { cx: scx, cy: scy, r: 22.8, stroke: "#1E1B17", "stroke-width": 0.5, fill: "none" });
+
+  for (let m = 0; m < 30; m++) {
+    const rad = (m * 12 - 90) * (Math.PI / 180);
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const isMajor = m % 3 === 0;
+    addEl("line", {
+      x1: (scx + cos * 26.6).toFixed(2),
+      y1: (scy + sin * 26.6).toFixed(2),
+      x2: (scx + cos * (isMajor ? 22.0 : 23.6)).toFixed(2),
+      y2: (scy + sin * (isMajor ? 22.0 : 23.6)).toFixed(2),
+      stroke: "#1B1815",
+      "stroke-width": isMajor ? 1.0 : 0.5
+    });
+  }
+
+  for (let m = 3; m <= 30; m += 3) {
+    const rad = (m * 12 - 90) * (Math.PI / 180);
+    const rSubNum = m === 30 ? 17.5 : 17.1;
+    const sx = scx + Math.cos(rad) * rSubNum;
+    const sy = scy + Math.sin(rad) * rSubNum + 2.4;
+    addEl("text", {
+      x: sx.toFixed(2),
+      y: sy.toFixed(2),
+      "text-anchor": "middle",
+      class: m === 30 ? "vsw-sub-num vsw-sub-num-red" : "vsw-sub-num"
+    }, String(m));
+  }
+}
+
+let lastMarqueeLabelSynced = "";
+function updateSwissChronometer() {
+  if (chronoBaseEpochMs === null) chronoBaseEpochMs = Date.now();
+  const elapsedMs = Date.now() - chronoBaseEpochMs;
+  const elapsedSec = elapsedMs / 1000;
+  const totalSec = (chronoCampusStartSec + elapsedSec) % 86400;
+
+  // Authentic 5Hz mechanical stopwatch escapement sweep (5 micro-beats per second!)
+  const mainHand = document.getElementById("vswMainHand");
+  const subHand = document.getElementById("vswSubHand");
+  if (mainHand) {
+    const mechSec = Math.floor((totalSec % 60) * 5) / 5;
+    const secDeg = mechSec * 6;
+    mainHand.setAttribute("transform", `rotate(${secDeg.toFixed(2)} 120 166)`);
+  }
+
+  const secsToSlot = Math.max(0, CHRONO_SLOT_TARGET_SEC - totalSec);
+  const minsLeftFloat = secsToSlot / 60;
+  const minsLeft = Math.ceil(minsLeftFloat);
+
+  if (subHand) {
+    // Sub-dial tracks live countdown minutes remaining (15 -> 0 on the 30-min register)
+    const subDeg = (minsLeftFloat % 30) * 12;
+    subHand.setAttribute("transform", `rotate(${subDeg.toFixed(2)} 120 128)`);
+  }
+
+  const marqueeLabel = secsToSlot > 0
+    ? `${minsLeft} MIN${minsLeft === 1 ? "" : "S"} UNTIL SLOT START`
+    : "1:00 PM LAB SLOT OPEN NOW";
+  if (marqueeLabel !== lastMarqueeLabelSynced) {
+    lastMarqueeLabelSynced = marqueeLabel;
+    document.querySelectorAll(".pm-mins-sync").forEach(el => {
+      el.textContent = marqueeLabel;
+    });
+  }
+}
+
+function initPocketWatchPendulum() {
+  const widget = document.getElementById("swissChronoWidget");
+  const bodyGroup = document.getElementById("vswBodyGroup");
+  if (!widget) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  // Damped harmonic pendulum impulse layered over a perpetual gentle ambient left-right sway
+  let kickAngle = 0;
+  let kickVel = 0;
+  let lastT = performance.now();
+
+  widget.addEventListener("pointerenter", (e) => {
+    const r = widget.getBoundingClientRect();
+    const hitFromLeft = e.clientX < r.left + r.width * 0.5;
+    // Gentle physical brush nudge in the direction of cursor entry
+    kickVel += hitFromLeft ? 26 : -26;
+  });
+
+  function swingFrame(now) {
+    const dt = Math.min(0.04, (now - lastT) / 1000);
+    lastT = now;
+
+    // Spring-damped impulse physics returning smoothly to calm ambient sway
+    const accel = -14.5 * kickAngle - 2.35 * kickVel;
+    kickVel += accel * dt;
+    kickAngle += kickVel * dt;
+
+    // Gentle perpetual pendulum swing (~3.4° left/right, calm 4.4s period)
+    const tSec = now * 0.001;
+    const ambient = Math.sin(tSec * 1.42) * 3.4;
+    const totalDeg = Math.max(-12, Math.min(12, ambient + kickAngle));
+
+    widget.style.transform = `rotate(${totalDeg.toFixed(3)}deg)`;
+
+    // Subtle secondary hinge lag at the bow clasp (120, 6) for true hanging pocket-watch feel
+    if (bodyGroup) {
+      const hingeLag = Math.sin(tSec * 1.42 - 0.55) * 0.95 - kickVel * 0.045;
+      bodyGroup.setAttribute("transform", `rotate(${hingeLag.toFixed(3)} 120 6)`);
+    }
+
+    // Dynamic shadow shifting subtly opposite the swing direction
+    const sx = (-totalDeg * 0.85).toFixed(1);
+    widget.style.filter =
+      `drop-shadow(${sx}px 16px 24px rgba(32, 24, 14, 0.16)) drop-shadow(${(sx * 0.35).toFixed(1)}px 4px 8px rgba(32, 24, 14, 0.08))`;
+
+    requestAnimationFrame(swingFrame);
+  }
+
+  requestAnimationFrame(swingFrame);
+}
+
+function initSwissChronometer() {
+  buildVintageStopwatchDial();
+  updateSwissChronometer();
+  initPocketWatchPendulum();
+  // Smooth 5Hz mechanical sweep loop (18,000 vph classic Swiss chronograph!)
+  setInterval(updateSwissChronometer, 100);
+}
+
+// --------------------------------------------------------------------------
+// GAP-FREE SEAMLESS 4-SIDED MARQUEE ENGINE (Zero Empty Space On Any Screen)
+// --------------------------------------------------------------------------
+function ensureGapFreeMarquee() {
+  document.querySelectorAll(".perimeter-marquee .pm-rail").forEach(rail => {
+    const isY = rail.getAttribute("data-pm-axis") === "y";
+    const track = rail.querySelector(".pm-track");
+    const halves = rail.querySelectorAll(".pm-half");
+    if (!track || halves.length < 2) return;
+
+    const templateSeg = halves[0].querySelector(".pm-segment");
+    if (!templateSeg) return;
+
+    const railRect = rail.getBoundingClientRect();
+    const railSpan = isY ? railRect.height : railRect.width;
+    const segRect = templateSeg.getBoundingClientRect();
+    const segSpan = isY ? segRect.height : segRect.width;
+    if (railSpan < 40 || segSpan < 40) return;
+
+    const needed = Math.max(3, Math.ceil((railSpan * 1.4) / segSpan));
+    halves.forEach(half => {
+      while (half.children.length < needed) {
+        half.appendChild(templateSeg.cloneNode(true));
+      }
+    });
+
+    // Constant calm luxury glide speed (~46 px/sec) regardless of screen width
+    const halfSpan = needed * segSpan;
+    track.style.animationDuration = `${Math.max(24, halfSpan / 46).toFixed(1)}s`;
+  });
+  lastMarqueeLabelSynced = "";
+  updateSwissChronometer();
+}
+
+let pmResizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(pmResizeTimer);
+  pmResizeTimer = setTimeout(ensureGapFreeMarquee, 220);
+});
+
 window.addEventListener("DOMContentLoaded", () => {
-  ["engineering", "medical", "sciences", "architecture"].forEach(s => renderSubjectTree(s, 1));
+  document.body.setAttribute("data-active-view", "section-home");
   initScrollChoreography();
-  initHeroStage();
-  initAnatomyStudio();
-  initPhysicsLab();
-  initChemistryLab();
-  updatePhysicsParams();
-  updateChemTelemetry();
-  filterResources("all");
-  initMatlabCanvas();
-  initSolidworksCanvas();
-  renderCampusLabs();
-  loadStudyPassage("matlab", document.querySelector(".ml-topic-pills .ml-pill"));
+  initLabSlotsHub();
+  initHeroTypewriter();
+  initSwissChronometer();
+  requestAnimationFrame(ensureGapFreeMarquee);
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(ensureGapFreeMarquee);
+  }
 });
