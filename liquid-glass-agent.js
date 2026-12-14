@@ -211,20 +211,25 @@
   };
 
   const CLICK_GREETINGS = [
-    "Hi! I'm Lumi, your study companion.",
-    "Start typing in the search bar—I'll glide right around it with you!",
-    "Scroll to Chapter XI to watch me magnify your notes live!",
-    "Need C, C++, Java, HTML, Physics, Chem or Full-Body Anatomy? Click ✦ Ask Lumi!",
-    "14 campus PCs are open 2–3 PM in BSN Lab 304!"
+    "Hi! I'm Lumi, your campus lab guide.",
+    "Free hour detected: 1:00 – 2:00 PM between CS-202 and EE-104!",
+    "14 PCs are open in CS Lab 3 (Block B, Room 204) with MATLAB R2023b!",
+    "Seat #12 hold pass is active — scan the QR when you reach Block B, 2F!"
   ];
 
-  // Expose helper hooks so Top Omnibox & Manuscript Scan button drive this single living orb!
+  // Expose helper hooks so views & interactions drive this single living orb!
   window.lumiAgentAPI = {
     escortTo: escortAgentToElement,
     speak: speakInBubble,
     scanManuscript: glideLensAcrossManuscript,
     runCommand: handleAssistantCommand,
-    openChat: () => toggleLiquidGlassChat(true)
+    openChat: () => toggleLiquidGlassChat(true),
+    syncViewMode: syncViewMode,
+    pulseHappy: (ms = 800) => {
+      agent.happySquintUntil = performance.now() + ms;
+      agent.wobble = Math.min(1.2, agent.wobble + 0.45);
+      triggerCausticWave();
+    }
   };
 
   // Compatibility bridge for "✦ Glide Liquid Glass Lens" button in Chapter XI
@@ -240,8 +245,8 @@
     toysCanvas.setAttribute("aria-hidden", "true");
     document.body.appendChild(toysCanvas);
 
-    const sidebarFooter = document.querySelector(".sidebar-footer");
-    if (sidebarFooter) {
+    const roomAnchor = document.getElementById("sidebarRoomAnchor") || document.querySelector(".sidebar-footer");
+    if (roomAnchor) {
       const roomWrap = document.createElement("div");
       roomWrap.className = "lg-agent-room";
       roomWrap.id = "lgAgentRoom";
@@ -275,14 +280,23 @@
         <span class="lg-room-recall">Call Lumi Home</span>
       `;
       roomWrap.addEventListener("click", () => {
-        if (agent.mode !== "home") {
+        if (agent.mode === "hero-home") {
+          // While on Home section, Lumi stays in the Home sunrise stage; give a playful wave!
+          agent.happySquintUntil = performance.now() + 850;
+          agent.wobble = 1.15;
+          triggerCausticWave();
+        } else if (agent.mode !== "home") {
           agent.inLensSection = false;
           returnAgentHome("Back in my armchair! Lamp warm ✨");
         } else {
           onOrbClicked();
         }
       });
-      sidebarFooter.parentNode.insertBefore(roomWrap, sidebarFooter);
+      if (roomAnchor.id === "sidebarRoomAnchor") {
+        roomAnchor.appendChild(roomWrap);
+      } else {
+        roomAnchor.parentNode.insertBefore(roomWrap, roomAnchor);
+      }
     }
 
     const svgFilterWrap = document.createElement("div");
@@ -311,16 +325,18 @@
         `<div class="lg-bubble-text-wrap" id="lgBubbleTextWrap"><span id="lgBubbleText"></span><span class="lg-caret" id="lgBubbleCaret"></span></div>` +
       `</div>` +
       `<button type="button" class="lg-orb-btn" id="lgOrbBtn" aria-label="Lumi Study Companion">` +
-        `<div class="lg-ball" id="lgBall">` +
-          `<canvas class="lg-glass-canvas" id="lgGlassCanvas" width="160" height="160"></canvas>` +
-          `<div class="lg-inside">` +
-            `<svg class="lg-lit lg-lit-10" viewBox="0 0 90 90" aria-hidden="true"><defs><filter id="lgBlur10"><feGaussianBlur stdDeviation="12"/></filter></defs><circle cx="45" cy="45" r="15" fill="#FFFFFF" opacity="0.68" filter="url(#lgBlur10)"/></svg>` +
-            `<svg class="lg-lit lg-lit-12" viewBox="0 0 80 90" aria-hidden="true"><defs><filter id="lgBlur12"><feGaussianBlur stdDeviation="6"/></filter></defs><path d="M36 8 C62 16 72 42 62 72 C67 44 55 22 36 8 Z" fill="#FFFFFF" opacity="0.56" filter="url(#lgBlur12)"/></svg>` +
-            `<svg class="lg-face" id="lgFaceSvg" viewBox="-36 -36 72 72" aria-hidden="true">` +
-              `<g id="lgEyesNormal"><rect x="-15.5" y="-10.5" width="10" height="21" rx="5" fill="#FFFFFF"/><rect x="5.5" y="-10.5" width="10" height="21" rx="5" fill="#FFFFFF"/></g>` +
-              `<g id="lgEyesHappy" style="display:none"><path d="M-18 -1 Q-11 -11 -4 -1" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" fill="none"/><path d="M4 -1 Q11 -11 18 -1" stroke="#FFFFFF" stroke-width="4.6" stroke-linecap="round" fill="none"/></g>` +
-            `</svg>` +
-          `</div>` +
+        `<div class="lg-ball lg-fuzzy-ball" id="lgBall" data-ready="">` +
+          `<img class="lg-fuzzy-orb-img" id="lgFuzzyOrbImg" src="assets/shiftlab-fuzzy-orb.png" width="384" height="384" alt="" draggable="false" />` +
+          `<span class="fgf-eye lg-fuzzy-eye" style="left:23.5%;top:36%;width:26%;" aria-hidden="true">` +
+            `<span class="fgf-lid-base"></span>` +
+            `<span class="fgf-ball"><span class="fgf-pupil"></span><span class="fgf-shade"></span></span>` +
+            `<span class="fgf-rim"></span>` +
+          `</span>` +
+          `<span class="fgf-eye lg-fuzzy-eye" style="left:50.5%;top:36%;width:26%;" aria-hidden="true">` +
+            `<span class="fgf-lid-base"></span>` +
+            `<span class="fgf-ball"><span class="fgf-pupil"></span><span class="fgf-shade"></span></span>` +
+            `<span class="fgf-rim"></span>` +
+          `</span>` +
         `</div>` +
       `</button>` +
       `<button type="button" class="lg-ask-trigger" id="lgAskTrigger" title="Chat with Lumi (Shortcut: /)"><span class="lg-ask-spark">✦</span><span>Ask Lumi</span></button>` +
@@ -329,15 +345,15 @@
         `<div class="lg-capsule-sheen" id="lgCapsuleSheen"></div>` +
         `<div class="lg-capsule-content">` +
           `<div class="lg-cap-header">` +
-            `<div class="lg-cap-title"><span class="lg-cap-live-dot"></span><div><strong>Lumi · Campus Tutor</strong><small>Navigates labs · Compilers · Full-Body Anatomy</small></div></div>` +
+            `<div class="lg-cap-title"><span class="lg-cap-live-dot"></span><div><strong>Lumi · Campus Tutor</strong><small>1-Hr Lab Slots · Verified PCs · Cloud Compilers</small></div></div>` +
             `<div class="lg-cap-header-btns"><button type="button" class="lg-cap-mini-btn" id="lgHomeBtn">🏠 Chair</button><button type="button" class="lg-cap-close" id="lgCapClose">✕</button></div>` +
           `</div>` +
-          `<div class="lg-cap-messages" id="lgCapMessages"><div class="lg-msg ai">Hi, I’m <strong>Lumi</strong>! Ask me to open <strong>C, C++, Java, HTML, MATLAB, SolidWorks</strong>, explain <strong>Full-Body Human Anatomy / Physics / Chemistry</strong>, or lock a <strong>2–3 PM Campus PC</strong>!</div></div>` +
+          `<div class="lg-cap-messages" id="lgCapMessages"><div class="lg-msg ai">Hi, I’m <strong>Lumi</strong>! Ask me to filter <strong>MATLAB / SolidWorks / Python labs</strong>, start <strong>walking navigation to Block B</strong>, or launch a <strong>Cloud Compiler</strong>!</div></div>` +
           `<div class="lg-cap-chips">` +
-            `<button type="button" data-cmd="c-cpp">💻 C / C++ / Java</button>` +
-            `<button type="button" data-cmd="anatomy">🫀 3D Anatomy</button>` +
-            `<button type="button" data-cmd="phys-chem">⚗️ Phys &amp; Chem</button>` +
-            `<button type="button" data-cmd="book-pc">🪑 2–3 PM PC</button>` +
+            `<button type="button" data-cmd="matlab-lab">🟢 MATLAB Labs</button>` +
+            `<button type="button" data-cmd="solidworks-lab">📐 SolidWorks</button>` +
+            `<button type="button" data-cmd="walk-nav">🧭 Walk to Seat #12</button>` +
+            `<button type="button" data-cmd="c-cpp">💻 Cloud Compiler</button>` +
           `</div>` +
           `<form class="lg-cap-form" id="lgCapForm"><input type="text" id="lgCapInput" placeholder="Ask about labs, code, or exam topics..." autocomplete="off" /><button type="submit">↑</button></form>` +
         `</div>` +
@@ -514,7 +530,21 @@
       }
     }
 
-    // 2. If resting in armchair, draw warm lamp glow & chair lines behind sphere
+    // 2. If in Home Hero sunrise stage, paint luminous warm sunrise glow behind glass orb
+    if (agent.mode === "hero-home" && !compilerOpen) {
+      ctx.fillStyle = "#FAF8F5";
+      ctx.fillRect(0, 0, WIN_CSS, WIN_CSS);
+      const sunGrad = ctx.createRadialGradient(WIN_CSS * 0.5, WIN_CSS * 0.62, 10, WIN_CSS * 0.5, WIN_CSS * 0.58, WIN_CSS * 0.62);
+      sunGrad.addColorStop(0, "rgba(255, 224, 152, 0.72)");
+      sunGrad.addColorStop(0.55, "rgba(255, 184, 122, 0.34)");
+      sunGrad.addColorStop(1, "rgba(250, 248, 245, 0)");
+      ctx.fillStyle = sunGrad;
+      ctx.fillRect(0, 0, WIN_CSS, WIN_CSS);
+      ctx.restore();
+      return;
+    }
+
+    // 2b. If resting in armchair, draw warm lamp glow & chair lines behind sphere
     if (agent.mode === "home" && !compilerOpen) {
       const grad = ctx.createRadialGradient(148, 84, 5, 148, 84, 95);
       grad.addColorStop(0, "rgba(255, 205, 75, 0.55)");
@@ -557,7 +587,7 @@
     // Every word intersecting the 220x220 window around Lumi is measured via Range & drawn at its true pixel position!
     const textBlocks = overManuscript
       ? document.querySelectorAll("#manuscriptParagraphs p, #lensTakeoverBadge")
-      : document.querySelectorAll("#manuscriptParagraphs p, h1, h2, h3, .hero-lead, .chapter-desc, .nav-label, .clc-name, .lumi-digest-strip p");
+      : document.querySelectorAll("#manuscriptParagraphs p, h1, h2, h3, .chapter-desc, .nav-label, .vlab-name, .lt-title, .mn-route-title, .tts-headline, .lumi-digest-strip p");
 
     ctx.textBaseline = "top";
     for (let b = 0; b < textBlocks.length; b++) {
@@ -791,6 +821,14 @@
     agent.squishY = -0.12;
     agent.wobble = 1.25;
     agent.happySquintUntil = performance.now() + 1000;
+    window.pulseArmchairFuzzyLumi?.();
+
+    if (agent.mode === "hero-home") {
+      agent.wobble = 0.32;
+      triggerCausticWave();
+      window.toggleSunriseChat?.();
+      return;
+    }
 
     if (!agent.inLensSection) {
       const msg = CLICK_GREETINGS[agent.greetIndex % CLICK_GREETINGS.length];
@@ -801,11 +839,44 @@
     }
   }
 
+  function syncViewMode(viewId) {
+    const room = document.getElementById("lgAgentRoom");
+    const greeter = document.getElementById("lgGreeter");
+    const recall = room?.querySelector(".lg-room-recall");
+    const bubble = document.getElementById("lgSpeechBubble");
+    const cap = document.getElementById("lgChatCapsule");
+
+    if (viewId === "section-home") {
+      agent.mode = "hero-home";
+      agent.inLensSection = false;
+      agent.chatOpen = false;
+      cap?.setAttribute("hidden", "");
+      bubble?.classList.remove("open");
+      room?.setAttribute("data-home", "false");
+      greeter?.setAttribute("data-hero-home", "true");
+      greeter?.removeAttribute("data-lens-mode");
+      if (recall) recall.textContent = "Lumi is in Home";
+      agent.wobble = 0.28;
+      triggerCausticWave();
+    } else {
+      agent.mode = "home";
+      agent.inLensSection = false;
+      agent.targetScale = 0.54;
+      room?.setAttribute("data-home", "true");
+      greeter?.removeAttribute("data-hero-home");
+      greeter?.removeAttribute("data-lens-mode");
+      if (recall) recall.textContent = "Call Lumi Home";
+      agent.wobble = 0.95;
+      triggerCausticWave();
+    }
+  }
+
   function returnAgentHome(customMessage = null) {
     agent.mode = "home";
     agent.targetScale = 0.54;
     document.getElementById("lgAgentRoom")?.setAttribute("data-home", "true");
     document.getElementById("lgGreeter")?.removeAttribute("data-lens-mode");
+    document.getElementById("lgGreeter")?.removeAttribute("data-hero-home");
     if (customMessage) speakInBubble(customMessage);
   }
 
@@ -889,26 +960,27 @@
       return;
     }
 
-    // 2. 3D Z-Anatomy Dissection Studio
-    // 2. Full-Body 3D Anatomy Studio
-    if (low.includes("anatomy") || low.includes("biology") || low.includes("human") || low.includes("body") || low.includes("muscle") || low.includes("artery") || low.includes("heart") || low.includes("organ") || low.includes("bone") || low.includes("liver") || low.includes("lung") || low.includes("kidney")) {
-      appendCapsuleMessage("ai", "Flying you to the <strong>Complete Full-Body Human 3D Anatomy Atlas</strong>!");
-      escortAgentToElement("#anatomyStudio", "Switch Full Body, Thorax & Viscera, or Head & Neck—or ask me about any organ below!");
+    // 2. Micro-Navigation Walking Route
+    if (low.includes("walk") || low.includes("route") || low.includes("navigate") || low.includes("direction")) {
+      appendCapsuleMessage("ai", "Starting indoor walking navigation: <strong>Lecture Hall A → Block B (2nd Floor) · 3 min walk, 120 meters</strong>!");
+      window.toggleWalkingNavigation?.();
+      escortAgentToElement("#microNavCard", "Follow the dashed route from Lecture Hall A to Block B, Room 204!");
       return;
     }
 
-    // 3. Physics & Chemistry Virtual Simulators
-    if (low.includes("phys") || low.includes("optics") || low.includes("chem") || low.includes("titration") || low.includes("ph")) {
-      appendCapsuleMessage("ai", "Gliding to the <strong>Virtual Physics Ray-Optics & Chemistry Titration Simulators</strong>!");
-      escortAgentToElement("#section-sci-labs", "Adjust lens focal length on the left, or drip NaOH from the burette on the right!");
+    // 3. SolidWorks / Python / Vivado / MATLAB Lab Filtering
+    if (low.includes("solidworks")) {
+      window.prefillSlotAndScroll?.("solidworks");
+      appendCapsuleMessage("ai", "Filtered verified <strong>SolidWorks 2026</strong> labs for your <strong>1:00 – 2:00 PM</strong> free window!");
+      escortAgentToElement("#verifiedLabsList", "CAED & Design Lab 1 (Mech Block, Room 108) has 11 PCs available!");
       return;
     }
 
     // 4. Book 1-Hour Campus Lab PC
-    if (low.includes("book") || low.includes("reserve") || low.includes("slot") || low.includes("pc") || low.includes("2 pm") || low.includes("2–3")) {
+    if (low.includes("book") || low.includes("reserve") || low.includes("slot") || low.includes("pc") || low.includes("matlab") || low.includes("1 pm") || low.includes("1–2")) {
       window.prefillSlotAndScroll?.("matlab");
-      appendCapsuleMessage("ai", "Filtered open campus PCs for your <strong>2:00 – 3:00 PM break</strong>! Click <strong>Reserve 1-Hr Slot →</strong>.");
-      escortAgentToElement("#reserveConfirmBtn", "14 PCs free in BSN Block Lab 304—click here to lock PC-07!");
+      appendCapsuleMessage("ai", "Showing verified lecture-free <strong>MATLAB (R2023b)</strong> labs for your <strong>1:00 – 2:00 PM free gap</strong>! Active pass: <strong>CS Lab 3 • Seat #12</strong>.");
+      escortAgentToElement("#liveTicketCard", "14 PCs available in CS Lab 3 (Block B, Room 204) — Seat #12 hold pass is live!");
       return;
     }
 
@@ -992,9 +1064,9 @@
       btn.addEventListener("click", () => {
         const cmd = btn.getAttribute("data-cmd");
         if (cmd === "c-cpp") handleAssistantCommand("Open C++ compiler");
-        if (cmd === "anatomy") handleAssistantCommand("Show 3D human anatomy studio");
-        if (cmd === "phys-chem") handleAssistantCommand("Open physics and chemistry virtual lab");
-        if (cmd === "book-pc") handleAssistantCommand("Book a 2–3 PM campus lab PC");
+        if (cmd === "matlab-lab") handleAssistantCommand("Find MATLAB labs for 1–2 PM");
+        if (cmd === "solidworks-lab") handleAssistantCommand("Find SolidWorks lab slot");
+        if (cmd === "walk-nav") handleAssistantCommand("Start walking navigation route");
       });
     });
 
@@ -1054,7 +1126,13 @@
   // ------------------------------------------------------------------------
   // MAIN 60FPS LOOP
   // ------------------------------------------------------------------------
+  let lastTickNow = performance.now();
+
   function tickAgent(now) {
+    const dtMs = Math.min(50, Math.max(4, now - lastTickNow));
+    lastTickNow = now;
+    const subSteps = Math.max(1, Math.min(3, Math.round(dtMs / 16.67)));
+
     const seat = document.getElementById("lgRoomSeat");
     const compilerOpen = !document.getElementById("compilerPage")?.hasAttribute("hidden");
     const msSurface = document.getElementById("manuscriptSurface");
@@ -1064,10 +1142,22 @@
       agent.targetScale = 0.54;
       agent.targetX = 24;
       agent.targetY = window.innerHeight - 96;
+    } else if (agent.mode === "hero-home") {
+      const dock = document.getElementById("sunriseLumiDock");
+      const dockRect = dock?.getBoundingClientRect();
+      if (dockRect && dockRect.width > 10) {
+        // Giant sunrise semicircle: top edge aligns cleanly with dock top (~53% rising into screen, bottom half tucked below screen edge!)
+        const desiredDia = Math.min(440, Math.max(280, dockRect.width));
+        agent.targetScale = desiredDia / 120;
+        const rPx = 60 * agent.targetScale;
+        const floatBob = Math.sin(now * 0.0020) * 4.5;
+        agent.targetX = dockRect.left + dockRect.width * 0.5 - rPx;
+        agent.targetY = dockRect.top + floatBob;
+      }
     } else if (agent.searchingBar && searchBox) {
       // ORBIT SMOOTHLY AROUND THE WHITE SEARCH BAR PERIMETER WHILE USER SEARCHES!
       const sr = searchBox.getBoundingClientRect();
-      agent.searchOrbitT += 0.022;
+      agent.searchOrbitT += 0.022 * subSteps;
       agent.targetScale = 0.52;
       const rPx = 60 * agent.scale;
       const cx = sr.left + sr.width * 0.5;
@@ -1091,34 +1181,41 @@
     } else if (agent.mode === "home") {
       const seatRect = seat?.getBoundingClientRect();
       if (seatRect && seatRect.width > 10 && window.innerWidth > 780) {
-        agent.targetScale = 0.54;
-        const rPx = 60 * 0.54;
+        agent.targetScale = 0.58;
+        const rPx = 60 * 0.58;
         agent.targetX = seatRect.left + seatRect.width * 0.5 - rPx;
         agent.targetY = seatRect.top + seatRect.height * 0.5 - rPx - 2;
       } else {
-        agent.targetScale = 0.56;
+        agent.targetScale = 0.58;
         agent.targetX = window.innerWidth - 88;
         agent.targetY = window.innerHeight - 98;
       }
     }
 
-    // Smooth spring physics (snappier when tracking cursor inside Manuscript Lens!)
-    const stiff = agent.inLensSection ? 0.22 : (agent.mode === "home" ? 0.16 : 0.09);
-    const damp = agent.inLensSection ? 0.68 : 0.75;
-    agent.vx = (agent.vx + (agent.targetX - agent.x) * stiff) * damp;
-    agent.vy = (agent.vy + (agent.targetY - agent.y) * stiff) * damp;
-    agent.x += agent.vx;
-    agent.y += agent.vy;
-    agent.scale += (agent.targetScale - agent.scale) * 0.14;
+    // Frame-rate independent smooth spring physics!
+    const stiff = agent.inLensSection ? 0.22 : (agent.mode === "hero-home" ? 0.18 : (agent.mode === "home" ? 0.18 : 0.10));
+    const damp = agent.inLensSection ? 0.68 : 0.72;
+    for (let s = 0; s < subSteps; s++) {
+      agent.vx = (agent.vx + (agent.targetX - agent.x) * stiff) * damp;
+      agent.vy = (agent.vy + (agent.targetY - agent.y) * stiff) * damp;
+      agent.x += agent.vx;
+      agent.y += agent.vy;
+      agent.scale += (agent.targetScale - agent.scale) * 0.18;
+    }
 
     const targetLensBlend = (agent.inLensSection && !compilerOpen) ? 1.0 : 0.28;
-    agent.lensBlend += (targetLensBlend - agent.lensBlend) * 0.12;
+    agent.lensBlend += (targetLensBlend - agent.lensBlend) * 0.14;
 
     const speed = Math.hypot(agent.vx, agent.vy);
-    const targetSqX = Math.max(-0.11, Math.min(0.13, (Math.abs(agent.vx) - Math.abs(agent.vy)) * 0.009));
-    agent.squishX += (targetSqX - agent.squishX) * 0.18;
-    agent.squishY += (-targetSqX - agent.squishY) * 0.18;
-    agent.wobble = Math.max(0.18, agent.wobble * 0.93 + Math.min(0.7, speed * 0.025));
+    const maxSquish = agent.mode === "hero-home" ? 0.035 : 0.11;
+    const targetSqX = Math.max(-maxSquish, Math.min(maxSquish, (Math.abs(agent.vx) - Math.abs(agent.vy)) * 0.005));
+    agent.squishX += (targetSqX - agent.squishX) * 0.20;
+    agent.squishY += (-targetSqX - agent.squishY) * 0.20;
+
+    // Properly bounded liquid wobble (silky calm dome on giant Sunrise Lumi, playful bounce when small!)
+    const baseWob = agent.mode === "hero-home" ? 0.04 : 0.16;
+    const maxWob = agent.mode === "hero-home" ? 0.24 : 0.95;
+    agent.wobble = Math.min(maxWob, Math.max(baseWob, agent.wobble * 0.88 + Math.min(0.10, speed * 0.005)));
 
     if (!agent.waveActive && Math.sin(now * 0.00065) > 0.996) triggerCausticWave();
     if (agent.waveActive) {
@@ -1130,6 +1227,23 @@
     if (greeter) {
       greeter.style.setProperty("--k", agent.scale.toFixed(3));
       greeter.style.transform = `translate3d(${agent.x.toFixed(1)}px, ${agent.y.toFixed(1)}px, 0)`;
+
+      // On Home section, our giant Plush Fuzzy Lumi (#homeFuzzyLumi) takes center stage while the armchair stays empty!
+      // On 1-Hr Lab Slots, Lumi sits in its lit bottom-left armchair and yields smoothly if scrolled down to the footer.
+      let showOpacity = 1;
+      if (agent.mode === "hero-home" && !compilerOpen) {
+        showOpacity = 0;
+      } else if (!compilerOpen) {
+        const footerEl = document.getElementById("shiftlabFooter");
+        if (footerEl) {
+          const fr = footerEl.getBoundingClientRect();
+          if (fr.top < window.innerHeight * 0.72) {
+            showOpacity = Math.max(0, Math.min(1, (fr.top - window.innerHeight * 0.25) / (window.innerHeight * 0.47)));
+          }
+        }
+      }
+      greeter.style.opacity = showOpacity.toFixed(3);
+      greeter.style.visibility = showOpacity <= 0.02 ? "hidden" : "visible";
     }
 
     // Expressive Pill Eyes (slightly softened opacity during active text magnification so words read cleanly!)
@@ -1169,7 +1283,7 @@
     // Render WebGL Liquid Glass Shader with live word-level DOM snapshot!
     if (gl && glProg) {
       updateBackdropSnapshot();
-      gl.viewport(0, 0, 160, 160);
+      gl.viewport(0, 0, 560, 560);
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -1208,10 +1322,15 @@
 
     requestAnimationFrame(tickAgent);
 
-    setTimeout(() => {
-      const hr = new Date().getHours();
-      const salutation = hr < 12 ? "Good morning!" : (hr < 17 ? "Good afternoon!" : "Good evening!");
-      speakInBubble(`${salutation} I'm Lumi.\nClick me or '✦ Ask Lumi' to explore!`);
-    }, 900);
+    // If landing on Home section, Lumi hops out of its armchair (lamp off!) into the Home Sunrise stage
+    if (document.body.getAttribute("data-active-view") === "section-home" || !document.getElementById("section-home")?.hasAttribute("hidden")) {
+      setTimeout(() => syncViewMode("section-home"), 120);
+    } else {
+      setTimeout(() => {
+        const hr = new Date().getHours();
+        const salutation = hr < 12 ? "Good morning!" : (hr < 17 ? "Good afternoon!" : "Good evening!");
+        speakInBubble(`${salutation} I'm Lumi.\nClick me or '✦ Ask Lumi' to explore!`);
+      }, 900);
+    }
   });
 })();
